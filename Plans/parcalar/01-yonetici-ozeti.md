@@ -26,7 +26,7 @@
 - Doğrudan `localhost` dışında hiç çalışmadı
 
 ## En kritik 3 tespit
-1. **Şifreler sızdı** — `server/.backup-env` içinde canlı Neon DB şifresi, canlı Gmail app password, JWT secret düz metin. Ayrıca git geçmişinde commit edilmiş bir JWT var.
+1. **Şifreler sızdı** — `server/.backup-env` içinde canlı Neon DB şifresi, canlı Gmail app password, JWT secret düz metin. Ayrıca git geçmişinde commit edilmiş bir JWT var. (**yabildi ✅**)
 2. **Parola sıfırlama tamamen çalışmıyor** — servis hiç çağrılmıyor, kullanıcıya "kod gönderildi" yalanı söyleniyor.
 3. **Hesap çalma kapısı açık** — 6 haneli kod, sınırlamasız deneme, `Math.random()`, kodlar düz metin saklanıyor.
 
