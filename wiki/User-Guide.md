@@ -11,12 +11,12 @@ This guide explains how to use the kanjoLab platform from end to end.
 ### 1. Create an Account
 
 1. Navigate to **http://localhost:3001**
-2. Click the **"Kayıt Ol"** (Sign Up) button
+2. Click the **"Sign Up"** button
 3. Enter your **email address** and a **password**
    - Password must be at least 8 characters
    - Must contain at least one uppercase letter
    - Must contain at least one number
-4. Click **"Kayıt Ol"**
+4. Click **"Sign Up"**
 
 > After registration, you will be automatically logged in and redirected to the email verification page.
 
@@ -35,7 +35,7 @@ Enter the 6-digit code on the verification page to activate your account.
 
 After email verification, you must complete your profile:
 
-#### If you are a Dentist (Dişçi):
+#### If you are a Dentist:
 
 | Field | Required | Description |
 |-------|----------|-------------|
@@ -46,7 +46,7 @@ After email verification, you must complete your profile:
 | Clinic Address | No | Clinic street address |
 | Clinic City | No | City where your clinic is located |
 
-#### If you are a Lab Technician (Laborant):
+#### If you are a Lab Technician:
 
 | Field | Required | Description |
 |-------|----------|-------------|
@@ -109,7 +109,7 @@ To change your password while logged in:
 
 If you forgot your password:
 
-1. On the login page, click **"Şifremi Unuttum"** (Forgot Password)
+1. On the login page, click **"Forgot Password"**
 2. Enter your email address
 3. Check your email (or server console in OFFLINE mode) for a 6-digit reset code
 4. Enter the code and your new password
