@@ -42,6 +42,16 @@
 - **Full Dev**: `yarn dev` (concurrently runs both)
 - **Storybook**: `yarn workspace client storybook`
 
+## Git Remotes (Dual — single push, both targets)
+- **`origin` fetch**: `git@github.com:usama-kanjo/full-stacke-project.git` (GitHub — source of truth for fetch/PRs/issues)
+- **`origin` push URLs** (multi-valued, both receive every `git push`):
+  1. `git@github.com:usama-kanjo/full-stacke-project.git` (GitHub)
+  2. `ssh://git@git.kanjo.shop:2222/usama-kanjo/KanjoLab.git` (home lab / Gitea)
+- **Behavior**: `git push origin <ref>` / `git push` / `git push --all` / `--tags` push to BOTH remotes. Fetch stays GitHub-only.
+- **Lab access**: SSH on **port 2222** (`git.kanjo.shop`); SSH key `~/.ssh/id_ed25519` registered on Gitea account `usama-kanjo`. HTTPS presents a self-signed cert, so SSH is used.
+- **Lab repo status**: pristine/empty initially; first full sync (2026-10-15) pushed `main`, `refactor/frontend-rewrite`, tags `v0.1.0`, `v0.1.1`.
+- **Note**: if the lab is unreachable a push may report failure even though GitHub succeeded (push URLs are attempted separately); verify GitHub before retrying.
+
 ## NPM Scripts (Server)
 | Script | Command |
 |--------|---------|
