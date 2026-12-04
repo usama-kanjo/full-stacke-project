@@ -20,6 +20,8 @@
 
 **Durum (FAZ 0.3):** P0-3 ✅ çözüldü — `AuthModal` artık `authService.forgotPassword()` çağırıyor, `reset-password` adımına geçiyor ve P2-8'deki dinamik `import()` kaldırıldı. Uçtan uca test edildi (detay: `06-faz-0-acil-guvenlik.md` → 0.3).
 
+**Durum (FAZ 0.4):** P0-4 ✅ çözüldü — `express-rate-limit` ile 7 kural (`rateLimitMiddleware.ts`): login 5/15dk, register 3/saat, verify-email 10/15dk, resend-code 3/saat/e-posta, forgot-password 3/saat/e-posta, reset-password 5/15dk, genel 300/15dk. 38/38 kabul testi geçti (`yarn test:rate-limit`). Detay: `06-faz-0-acil-guvenlik.md` → 0.4.
+
 ## P1 — Yüksek (ilk 2 ayda)
 
 | # | Sorun | Konum | Etki |

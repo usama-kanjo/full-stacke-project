@@ -2,7 +2,7 @@
 
 ## Technologies
 
-### Backend (server/) — Unchanged, Working
+### Backend (server/) — Working
 - **Runtime**: Node.js (ESM, `"type": "module"`)
 - **Framework**: Express 5 (`^5.1.0`)
 - **Language**: TypeScript
@@ -12,6 +12,7 @@
 - **Auth**: `jsonwebtoken` 9, `bcryptjs` 3
 - **Validation**: `express-validator` 7
 - **Email**: `nodemailer` 8 (Gmail SMTP)
+- **Rate limiting**: `express-rate-limit` 8 — `src/middlewares/rateLimitMiddleware.ts` (in-memory store; Redis needed for multi-instance)
 - **Dev Tools**: `tsx` (TypeScript execution), Prisma Studio
 
 ### Frontend (client/) — BEING REWRITTEN
@@ -59,6 +60,7 @@
 | dev:offline | `SEND_MSG_METHOD=OFFLINE tsx watch src/index.ts` |
 | build | `tsc && tsc -p tsconfig.scripts.json` |
 | test | `tsc && node dist/scripts/test/index.js` |
+| test:rate-limit | `tsx scripts/test/rateLimit.ts` (taze server + `RATE_LIMIT_DISABLED=false` gerekir) |
 | lint | `eslint src/` |
 | typecheck | `tsc --noEmit` |
 | db:generate | `prisma generate` |
@@ -78,6 +80,8 @@
 - `COOKIE_DOMAIN` — Cookie domain (default: localhost)
 - `NODE_ENV` — "development" or "production"
 - `PORT` — Server port (default: 3000)
+- `RATE_LIMIT_DISABLED` — `"true"` tüm rate limitleri kapatır (yalnızca test/lokal; production'da asla)
+- `DB_TARGET` — `neon` | `server` | `laptop` (hangi `DATABASE_URL_*` kullanılacağını seçer)
 
 ## Client Source Details
 - **Tokens**: `spacing.ts` exports `spacingTokens`, `zIndexTokens`, and `transitionTokens`

@@ -3,6 +3,14 @@ import * as authController from "../../controllers/authController.js";
 import * as userController from "../../controllers/userController.js";
 import { protect, softProtect } from "../../middlewares/authMiddleware.js";
 import {
+  forgotPasswordLimiter,
+  loginLimiter,
+  registerLimiter,
+  resendCodeLimiter,
+  resetPasswordLimiter,
+  verifyEmailLimiter,
+} from "../../middlewares/rateLimitMiddleware.js";
+import {
   changePasswordValidator,
   completeProfileValidator,
   createUserValidator,
@@ -13,13 +21,21 @@ import {
 
 const router = express.Router();
 
-router.route("/register").post(createUserValidator, authController.register);
+router
+  .route("/register")
+  .post(registerLimiter, createUserValidator, authController.register);
 
-router.route("/login").post(loginUserValidator, authController.login);
+router
+  .route("/login")
+  .post(loginLimiter, loginUserValidator, authController.login);
 
-router.route("/verify-email").post(softProtect, authController.verifyEmail);
+router
+  .route("/verify-email")
+  .post(verifyEmailLimiter, softProtect, authController.verifyEmail);
 
-router.route("/resend-code").post(softProtect, authController.resendCode);
+router
+  .route("/resend-code")
+  .post(softProtect, resendCodeLimiter, authController.resendCode);
 
 router.route("/logout").post(protect, authController.logout);
 
@@ -33,10 +49,18 @@ router
 
 router
   .route("/forgot-password")
-  .post(forgotPasswordValidator, authController.forgotPassword);
+  .post(
+    forgotPasswordValidator,
+    forgotPasswordLimiter,
+    authController.forgotPassword,
+  );
 
 router
   .route("/reset-password")
-  .post(resetPasswordValidator, authController.resetPassword);
+  .post(
+    resetPasswordLimiter,
+    resetPasswordValidator,
+    authController.resetPassword,
+  );
 
 export default router;

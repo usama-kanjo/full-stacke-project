@@ -9,12 +9,16 @@ import express, {
 } from "express";
 import { prismaConnect } from "./config/database.js";
 import globalError from "./middlewares/errorMiddleware.js";
+import { generalLimiter } from "./middlewares/rateLimitMiddleware.js";
 import dentistRoute from "./routes/v1/dentistRoute.js";
 import technicianRoute from "./routes/v1/technicianRoute.js";
 import userRoute from "./routes/v1/userRoute.js";
 import ApiError from "./utils/apiError.js";
 /* eslint-enable perfectionist/sort-imports */
 const app = express();
+
+// Tek reverse proxy arkasında doğru istemci IP'si için (rate limit anahtarı).
+app.set("trust proxy", 1);
 
 const allowedOrigins = ["http://localhost:3001"];
 
@@ -29,6 +33,8 @@ app.use(
 );
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: false }));
+
+app.use("/api/v1", generalLimiter);
 
 app.use("/api/v1/user", userRoute);
 app.use("/api/v1/dentist", dentistRoute);
