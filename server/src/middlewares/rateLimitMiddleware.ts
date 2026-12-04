@@ -48,44 +48,44 @@ const createLimiter = ({
     keyGenerator,
   });
 
-/** Genel API koruması — 300 istek / 15 dakika / IP */
+/** Global API protection — 300 requests / 15 min / IP */
 export const generalLimiter = createLimiter({
   windowMs: 15 * 60 * 1000,
   limit: 300,
 });
 
-/** Kaba kuvvet parola denemesi — 5 istek / 15 dakika / IP */
+/** Brute-force password attempts — 5 requests / 15 min / IP */
 export const loginLimiter = createLimiter({
   windowMs: 15 * 60 * 1000,
   limit: 5,
 });
 
-/** Toplu hesap açma — 3 istek / saat / IP */
+/** Bulk account creation — 3 requests / hour / IP */
 export const registerLimiter = createLimiter({
   windowMs: 60 * 60 * 1000,
   limit: 3,
 });
 
-/** Kod tahmini — 10 istek / 15 dakika / IP */
+/** Code guessing — 10 requests / 15 min / IP */
 export const verifyEmailLimiter = createLimiter({
   windowMs: 15 * 60 * 1000,
   limit: 10,
 });
 
-/** Kod tahmini — 5 istek / 15 dakika / IP */
+/** Code guessing — 5 requests / 15 min / IP */
 export const resetPasswordLimiter = createLimiter({
   windowMs: 15 * 60 * 1000,
   limit: 5,
 });
 
-/** E-posta bombalama — 3 istek / saat / e-posta */
+/** Email bombing — 3 requests / hour / email */
 export const forgotPasswordLimiter = createLimiter({
   windowMs: 60 * 60 * 1000,
   limit: 3,
   keyGenerator: emailKey,
 });
 
-/** E-posta bombalama — 3 istek / saat / e-posta (token'lı kullanıcı) */
+/** Email bombing — 3 requests / hour / email (authenticated user) */
 export const resendCodeLimiter = createLimiter({
   windowMs: 60 * 60 * 1000,
   limit: 3,
