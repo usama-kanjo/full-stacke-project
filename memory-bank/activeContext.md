@@ -9,7 +9,6 @@ Only **open** (unmerged) branches are tracked here (see Hard Rules). Merged rows
 | Branch | Scope | Status |
 |--------|-------|--------|
 | `feat/db-target-switcher` | `DB_TARGET` switcher kodu (izole) | **OPEN** — PR #73 → `main` |
-| `feat/rate-limiting` | FAZ 0.4 — rate limiting (server) | **OPEN** — `refactor/frontend-rewrite`'ten açıldı |
 
 ## GitHub Issues (All — Auto-Accept Enabled)
 Issues are tracked so that when a PR/commit references one, it's automatically accepted.
