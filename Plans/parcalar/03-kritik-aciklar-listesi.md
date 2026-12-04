@@ -18,6 +18,8 @@
 | P0-10 | `logout` cookie'yi temizlemiyor                                         | `server/src/services/authService.ts:211-222`                     | Çıkış yapınca oturum açık kalıyor   |
 | P0-11 | Doğrulama limiti yok + CSRF/CORS env'siz                                | `server/src/index.ts:19`                                         | CORS kırık, korumasız               |
 
+**Durum (FAZ 0.3):** P0-3 ✅ çözüldü — `AuthModal` artık `authService.forgotPassword()` çağırıyor, `reset-password` adımına geçiyor ve P2-8'deki dinamik `import()` kaldırıldı. Uçtan uca test edildi (detay: `06-faz-0-acil-guvenlik.md` → 0.3).
+
 ## P1 — Yüksek (ilk 2 ayda)
 
 | # | Sorun | Konum | Etki |

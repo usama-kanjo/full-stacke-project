@@ -95,6 +95,12 @@ const handleForgotPassword = useCallback(
 **Kabul kriteri:** Gerçek bir email ile `forgot-password` → email geliyor → kod giriliyor → yeni parola ile giriş yapılabiliyor.
 **Not:** `AuthModal.tsx:119`'daki dinamik `import()`'ı da statik import'a çevir (P2-8).
 
+**Durum — ✅ YAPILDI:** `AuthModal.handleForgotPassword` artık `authService.forgotPassword()`'ı çağırıyor, `sharedEmail`'i kaydedip `reset-password` adımına geçiyor; dinamik `import()` kalmadı (statik import — P2-8 çözüldü). Uçtan uca test yerel Docker Postgres (`DB_TARGET=laptop`) + `SEND_MSG_METHOD=OFFLINE` ile yapıldı:
+- Kayıt → doğrulama → `forgot-password` (200 + kod) → `reset-password` (doğru kod 200, yanlış kod 400, zayıf parola 400, süresi geçmiş kod 400) → yeni parola ile login 200, eski parola 401, kod tekrar kullanımı 400.
+- Bilinmeyen e-posta 200 (generic, enumeration yok); doğrulanmamış kullanıcı 400.
+- `client`/`server` typecheck + ESLint temiz.
+- **Kısıt:** Gerçek Gmail (ONLINE) teslimi ve gelen kutusundan kod okuma denenmedi; kod üretimi/akış OFFLINE log üzerinden doğrulandı. Kod hash'leme + 5 hatalı deneme limiti 0.5, oturum geçersizleştirme 0.6 kapsamında.
+
 ## 0.4 Rate limiting (8 saat)
 `express-rate-limit` kur, `server/src/middlewares/rateLimitMiddleware.ts` oluştur.
 
@@ -238,7 +244,7 @@ router.put("/profile", protect, authorize("DENTIST"), updateDentistValidator, de
 - [x] `server/.backup-env` silindi
 - [x] `.env.example` yazıldı
 - [x] `gitleaks` kuruldu (pre-commit + CI), sır taraması aktif
-- [ ] Forgot-password uçtan uca test edildi
+- [x] Forgot-password uçtan uca test edildi (yerel DB + OFFLINE email; gerçek Gmail teslimi ayrıca doğrulanmalı)
 - [ ] Rate limit testleri yazıldı ve geçiyor
 - [ ] 6 haneli kod artık hash'li, `crypto.randomInt` ile üretiliyor
 - [ ] Kod deneme limiti çalışıyor

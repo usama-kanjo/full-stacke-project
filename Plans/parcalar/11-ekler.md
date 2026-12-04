@@ -8,7 +8,7 @@
 ☑ server/.backup-env silindi
 ☑ .env.example yazıldı
 ☑ gitleaks kuruldu (pre-commit + CI)
-□ forgot-password düzeltildi ve test edildi
+☑ forgot-password düzeltildi ve test edildi (yerel DB + OFFLINE; gerçek Gmail teslimi ayrıca doğrulanmalı)
 □ express-rate-limit kuruldu (7 kural)
 □ crypto.randomInt + hashCode
 □ Deneme sayacı + migration
