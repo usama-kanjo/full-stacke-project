@@ -116,6 +116,17 @@ const handleForgotPassword = useCallback(
 
 **Kabul kriteri:** 6. login denemesinde 429 döner. Test yazılıyor.
 
+**Durum — ✅ YAPILDI:** `express-rate-limit@8.7.5` kuruldu; `server/src/middlewares/rateLimitMiddleware.ts` içinde 7 limiter tanımlandı (genel, login, register, verify-email, resend-code, forgot-password, reset-password). Route bağlantıları:
+- `resend-code` limiter'ı `softProtect`'ten sonra (anahtar `req.user.email`).
+- `forgot-password` limiter'ı validatörden sonra (anahtar normalize edilmiş `req.body.email`).
+- Diğerleri IP anahtarlı; genel limiter `app.use("/api/v1", generalLimiter)` ile tüm API'ye uygulandı.
+- `app.set("trust proxy", 1)` eklendi; `RATE_LIMIT_DISABLED="true"` ile tüm limitler kapatılabilir (yalnızca test/lokal).
+- 429 yanıtı `ApiError` üzerinden mevcut hata formatıyla dönüyor; `RateLimit-*` + `Retry-After` başlıkları gönderiliyor.
+
+**Test — ✅ YAPILDI:** `server/scripts/test/rateLimit.ts` + `yarn test:rate-limit`. Taze server (`RATE_LIMIT_DISABLED=false`) üzerinde 38/38 kontrol geçti: login 6. istek 429, register 4. istek 429, resend-code 4. istek 429, forgot-password 4. istek 429 (farklı e-posta etkilenmiyor), reset-password 6. istek 429, verify-email 11. istek 429. `RATE_LIMIT_DISABLED=true` ile 7 login denemesinin tamamı 401 (429 yok). `yarn validate` yeşil.
+
+**Bilinen kısıtlar:** Store in-memory — restart'ta sıfırlanır, çoklu instance'ta ortak değil (production için Redis store gerekir). `trust proxy=1` tek proxy varsayımına dayanır; ters proxy yoksa/değişirse 0.8 ile birlikte doğrulanmalı.
+
 ## 0.5 Güvenli rastgelelik + kod hash'leme (8 saat)
 **a) `server/src/utils/crypto.ts` oluştur:**
 ```ts
@@ -245,7 +256,7 @@ router.put("/profile", protect, authorize("DENTIST"), updateDentistValidator, de
 - [x] `.env.example` yazıldı
 - [x] `gitleaks` kuruldu (pre-commit + CI), sır taraması aktif
 - [x] Forgot-password uçtan uca test edildi (yerel DB + OFFLINE email; gerçek Gmail teslimi ayrıca doğrulanmalı)
-- [ ] Rate limit testleri yazıldı ve geçiyor
+- [x] Rate limit testleri yazıldı ve geçiyor
 - [ ] 6 haneli kod artık hash'li, `crypto.randomInt` ile üretiliyor
 - [ ] Kod deneme limiti çalışıyor
 - [ ] Access token 15dk, refresh 30gün

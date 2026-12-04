@@ -9,6 +9,7 @@ Only **open** (unmerged) branches are tracked here (see Hard Rules). Merged rows
 | Branch | Scope | Status |
 |--------|-------|--------|
 | `feat/db-target-switcher` | `DB_TARGET` switcher kodu (izole) | **OPEN** — PR #73 → `main` |
+| `feat/rate-limiting` | FAZ 0.4 — rate limiting (server) | **OPEN** — `refactor/frontend-rewrite`'ten açıldı |
 
 ## GitHub Issues (All — Auto-Accept Enabled)
 Issues are tracked so that when a PR/commit references one, it's automatically accepted.
@@ -55,6 +56,7 @@ The server is fully functional — we are only focusing on the frontend.
 All milestones 1-3 are complete. Auth flow, dashboard layout, profile page, and settings page are built. Next: order management.
 
 ## Recent Changes
+- **FAZ 0.4 — Rate Limiting** (branch `feat/rate-limiting`, 2026-12-05) — `express-rate-limit@8.7.5` + `server/src/middlewares/rateLimitMiddleware.ts`: login 5/15dk, register 3/saat, verify-email 10/15dk, resend-code 3/saat/e-posta, forgot-password 3/saat/e-posta, reset-password 5/15dk, genel 300/15dk. `app.set("trust proxy", 1)`. `RATE_LIMIT_DISABLED` env flag (test/lokal). `yarn test:rate-limit` (38/38 geçti) + `server/scripts/test/rateLimit.ts`. P0-4 kapandı.
 - **Dual Remote (GitHub + Home Lab)** (2026-10-15) — `origin` now pushes to **two** remotes: GitHub (`full-stacke-project`) and the home lab Gitea (`ssh://git@git.kanjo.shop:2222/usama-kanjo/KanjoLab.git`). Added a second push URL via `git remote set-url --add --push origin ...`; fetch remains GitHub-only. First full sync pushed `main`, `refactor/frontend-rewrite`, and tags `v0.1.0`/`v0.1.1` to the lab. Lab SSH key (`~/.ssh/id_ed25519`) registered on Gitea `usama-kanjo`. See `techContext.md` → Git Remotes.
 - **i18n READMEs** (branch `docs/readmes-i18n`) — Root `README.md` is now English-only with an EN/TR/AR language switcher at the very top. Turkish and Arabic translations of the root README live in `docs/README.tr.md` and `docs/README.ar.md` (RTL). Added English `client/README.md` and `server/README.md` (also with top EN/TR/AR switchers) plus their Turkish/Arabic translations in `docs/client/` and `docs/server/`. The old Turkish section was removed from the root README and moved into `docs/README.tr.md`.
 - **Quality Gate + Git Discipline** (branch `feat/validate-quality-gate` → merged with `--no-ff`) — Added `yarn validate` (ESLint + TypeScript typecheck for client & server + gitleaks history scan) and `yarn validate:build`. Added `typecheck` script to client. Added `.husky/pre-push` running `yarn validate`. Established new hard rules: branch-per-change, one-commit-per-step, `--no-ff` merges, and memory-bank branch tracking. Also earlier on the frontend branch: hardened `.gitignore` against credential leaks (`0173337`) and added gitleaks scanning via husky pre-commit + CI (`639b621`).
@@ -140,7 +142,9 @@ All milestones 1-3 are complete. Auth flow, dashboard layout, profile page, and 
 - **Versioning & release tagging (ADR-013):** SemVer annotated tags (`vX.Y.Z`) on `main` at every phase close + month-end ritual, via Release Drafter notes. Next version after the rewrite: `v0.2.0` (`v0.1.0`/`v0.1.1` are pre-rewrite, on old history).
 
 ## Known Issues (Backend)
-- Server is working, not touching it
+- Rate limit store in-memory: server restart'ta sayaçlar sıfırlanır ve çoklu instance'ta ortak değildir (production için Redis store gerekir).
+- `yarn build` / `yarn test` içindeki `tsc -p tsconfig.scripts.json` node tiplerini bulamıyor (P1-13, pre-existing).
+- Server `src/` çalışıyor; FAZ 0.4 ile rate limiting eklendi.
 
 ## Known Issues (Frontend — To Be Resolved in This Branch)
 1. ~~Old `authService.ts` endpoints did not match the server — to be rewritten from scratch~~ ✅ Resolved
