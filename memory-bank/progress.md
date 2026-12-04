@@ -38,8 +38,8 @@ Each milestone item maps to a GitHub issue for auto-accept:
 - [x] Input validation (express-validator)
 - [x] Centralized error handling (dev/prod)
 - [x] CORS configuration
-- [x] Rate limiting — 7 kural (login/register/verify/resend/forgot/reset + genel), `express-rate-limit`
-- [x] Rate limit kabul testleri (`yarn test:rate-limit`, 38/38)
+- [x] Rate limiting — 7 rules (login/register/verify/resend/forgot/reset + global), `express-rate-limit`
+- [x] Rate limit acceptance tests (`yarn test:rate-limit`, 38/38)
 - [x] Custom test scripts
 
 ### Frontend (Client — Being Written From Scratch)
@@ -161,6 +161,6 @@ Each milestone item maps to a GitHub issue for auto-accept:
 - [ ] Storybook stories exist for every component
 
 ## Known Issues
-- Backend: Rate limit store in-memory (restart'ta sıfırlanır, çoklu instance için Redis gerekir). `yarn build`/`yarn test` `scripts/` node tipleri (P1-13, pre-existing).
+- Backend: Rate limit store is in-memory (counters reset on restart, Redis needed for multiple instances). `yarn build`/`yarn test` `scripts/` node types (P1-13, pre-existing).
 - Frontend: Auth flow, dashboard, profile, and settings pages complete. Next up: order management, global state, WebSocket, i18n.
 - **Code quality baseline**: Above checklist must be satisfied before considering any milestone "complete".

@@ -6,13 +6,13 @@ const saltRounds = 10;
 async function generateHash(): Promise<void> {
   try {
     const hash = await bcrypt.hash(password, saltRounds);
-    console.log("Şifre:", password);
+    console.log("Password:", password);
     console.log("Hash:", hash);
 
     const isValid = await bcrypt.compare(password, hash);
-    console.log("Doğrulama:", isValid);
+    console.log("Verification:", isValid);
   } catch (error) {
-    console.error("Hata:", error);
+    console.error("Error:", error);
   }
 }
 

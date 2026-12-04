@@ -9,8 +9,8 @@ kanjoLab is a dental lab order management system that connects dentists and lab 
 ### Who is this platform for?
 
 The platform serves two user roles:
-- **Dentists (Dişçi)** — Create and assign dental work orders
-- **Lab Technicians (Laborant)** — Receive, work on, and complete orders
+- **Dentists** — Create and assign dental work orders
+- **Lab Technicians** — Receive, work on, and complete orders
 
 ### What is the current status of the project?
 

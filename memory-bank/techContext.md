@@ -60,7 +60,7 @@
 | dev:offline | `SEND_MSG_METHOD=OFFLINE tsx watch src/index.ts` |
 | build | `tsc && tsc -p tsconfig.scripts.json` |
 | test | `tsc && node dist/scripts/test/index.js` |
-| test:rate-limit | `tsx scripts/test/rateLimit.ts` (taze server + `RATE_LIMIT_DISABLED=false` gerekir) |
+| test:rate-limit | `tsx scripts/test/rateLimit.ts` (requires a fresh server + `RATE_LIMIT_DISABLED=false`) |
 | lint | `eslint src/` |
 | typecheck | `tsc --noEmit` |
 | db:generate | `prisma generate` |
@@ -80,8 +80,8 @@
 - `COOKIE_DOMAIN` — Cookie domain (default: localhost)
 - `NODE_ENV` — "development" or "production"
 - `PORT` — Server port (default: 3000)
-- `RATE_LIMIT_DISABLED` — `"true"` tüm rate limitleri kapatır (yalnızca test/lokal; production'da asla)
-- `DB_TARGET` — `neon` | `server` | `laptop` (hangi `DATABASE_URL_*` kullanılacağını seçer)
+- `RATE_LIMIT_DISABLED` — `"true"` disables all rate limits (test/local only; never in production)
+- `DB_TARGET` — `neon` | `server` | `laptop` (selects which `DATABASE_URL_*` to use)
 
 ## Client Source Details
 - **Tokens**: `spacing.ts` exports `spacingTokens`, `zIndexTokens`, and `transitionTokens`

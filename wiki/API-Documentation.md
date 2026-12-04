@@ -304,11 +304,11 @@ Completes the user's profile by assigning a role (DENTIST or LAB_TECHNICIAN) and
 ```json
 {
   "role": "DENTIST",
-  "fullName": "Dr. Ahmet Yılmaz",
-  "phone": "+905551234567",
-  "clinicName": "Yılmaz Ağız ve Diş Sağlığı",
-  "clinicAddress": "Atatürk Cad. No:42, Kadıköy",
-  "clinicCity": "İstanbul"
+  "fullName": "Dr. Sarah Mitchell",
+  "phone": "+15550123456",
+  "clinicName": "Mitchell Family Dentistry",
+  "clinicAddress": "123 Main St, Springfield",
+  "clinicCity": "Springfield"
 }
 ```
 
@@ -317,11 +317,11 @@ Completes the user's profile by assigning a role (DENTIST or LAB_TECHNICIAN) and
 ```json
 {
   "role": "LAB_TECHNICIAN",
-  "fullName": "Ali Demir",
-  "phone": "+905557654321",
-  "labName": "Demir Dental Laboratuvar",
-  "labAddress": "Sanayi Mah. No:15, Ostim",
-  "labCity": "Ankara"
+  "fullName": "John Smith",
+  "phone": "+15550123457",
+  "labName": "Smith Dental Laboratory",
+  "labAddress": "15 Industrial Park, Austin",
+  "labCity": "Austin"
 }
 ```
 
@@ -348,11 +348,11 @@ Completes the user's profile by assigning a role (DENTIST or LAB_TECHNICIAN) and
     "profile": {
       "id": 1,
       "userId": 1,
-      "fullName": "Dr. Ahmet Yılmaz",
-      "phone": "+905551234567",
-      "clinicName": "Yılmaz Ağız ve Diş Sağlığı",
-      "clinicAddress": "Atatürk Cad. No:42, Kadıköy",
-      "clinicCity": "İstanbul",
+      "fullName": "Dr. Sarah Mitchell",
+      "phone": "+15550123456",
+      "clinicName": "Mitchell Family Dentistry",
+      "clinicAddress": "123 Main St, Springfield",
+      "clinicCity": "Springfield",
       "createdAt": "2025-05-17T10:05:00.000Z",
       "updatedAt": "2025-05-17T10:05:00.000Z"
     }
@@ -427,11 +427,11 @@ Returns the authenticated user's dentist profile, including associated user data
   "data": {
     "id": 1,
     "userId": 1,
-    "fullName": "Dr. Ahmet Yılmaz",
-    "phone": "+905551234567",
-    "clinicName": "Yılmaz Ağız ve Diş Sağlığı",
-    "clinicAddress": "Atatürk Cad. No:42, Kadıköy",
-    "clinicCity": "İstanbul",
+    "fullName": "Dr. Sarah Mitchell",
+    "phone": "+15550123456",
+    "clinicName": "Mitchell Family Dentistry",
+    "clinicAddress": "123 Main St, Springfield",
+    "clinicCity": "Springfield",
     "createdAt": "2025-05-17T10:05:00.000Z",
     "updatedAt": "2025-05-17T10:05:00.000Z",
     "user": {
@@ -459,11 +459,11 @@ Updates the authenticated dentist's profile. All fields are optional (only provi
 
 ```json
 {
-  "fullName": "Dr. Ahmet Yılmaz Güncel",
-  "phone": "+905559999999",
-  "clinicName": "Yılmaz Diş Polikliniği",
-  "clinicAddress": "Bağdat Cad. No:100, Maltepe",
-  "clinicCity": "İstanbul"
+  "fullName": "Dr. Sarah Mitchell Updated",
+  "phone": "+15550123459",
+  "clinicName": "Mitchell Dental Clinic",
+  "clinicAddress": "456 Oak Ave, Springfield",
+  "clinicCity": "Springfield"
 }
 ```
 
@@ -476,11 +476,11 @@ Updates the authenticated dentist's profile. All fields are optional (only provi
   "data": {
     "id": 1,
     "userId": 1,
-    "fullName": "Dr. Ahmet Yılmaz Güncel",
-    "phone": "+905559999999",
-    "clinicName": "Yılmaz Diş Polikliniği",
-    "clinicAddress": "Bağdat Cad. No:100, Maltepe",
-    "clinicCity": "İstanbul",
+    "fullName": "Dr. Sarah Mitchell Updated",
+    "phone": "+15550123459",
+    "clinicName": "Mitchell Dental Clinic",
+    "clinicAddress": "456 Oak Ave, Springfield",
+    "clinicCity": "Springfield",
     "createdAt": "2025-05-17T10:05:00.000Z",
     "updatedAt": "2025-05-17T10:10:00.000Z"
   }
@@ -509,11 +509,11 @@ Returns the authenticated user's technician profile, including associated user d
   "data": {
     "id": 1,
     "userId": 2,
-    "fullName": "Ali Demir",
-    "phone": "+905557654321",
-    "labName": "Demir Dental Laboratuvar",
-    "labAddress": "Sanayi Mah. No:15, Ostim",
-    "labCity": "Ankara",
+    "fullName": "John Smith",
+    "phone": "+15550123457",
+    "labName": "Smith Dental Laboratory",
+    "labAddress": "15 Industrial Park, Austin",
+    "labCity": "Austin",
     "specialties": [],
     "createdAt": "2025-05-17T10:06:00.000Z",
     "updatedAt": "2025-05-17T10:06:00.000Z",
@@ -542,11 +542,11 @@ Updates the authenticated technician's profile. All fields are optional.
 
 ```json
 {
-  "fullName": "Ali Demir Güncel",
-  "phone": "+905551111111",
-  "labName": "Demir Premium Dental Lab",
-  "labAddress": "Yeni Sanayi Sitesi No:88, Ostim",
-  "labCity": "Ankara"
+  "fullName": "John Smith Updated",
+  "phone": "+15550123458",
+  "labName": "Smith Premium Dental Lab",
+  "labAddress": "88 New Industrial Site, Austin",
+  "labCity": "Austin"
 }
 ```
 
@@ -559,11 +559,11 @@ Updates the authenticated technician's profile. All fields are optional.
   "data": {
     "id": 1,
     "userId": 2,
-    "fullName": "Ali Demir Güncel",
-    "phone": "+905551111111",
-    "labName": "Demir Premium Dental Lab",
-    "labAddress": "Yeni Sanayi Sitesi No:88, Ostim",
-    "labCity": "Ankara",
+    "fullName": "John Smith Updated",
+    "phone": "+15550123458",
+    "labName": "Smith Premium Dental Lab",
+    "labAddress": "88 New Industrial Site, Austin",
+    "labCity": "Austin",
     "specialties": [],
     "createdAt": "2025-05-17T10:06:00.000Z",
     "updatedAt": "2025-05-17T10:12:00.000Z"

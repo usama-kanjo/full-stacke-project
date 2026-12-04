@@ -17,7 +17,7 @@ import ApiError from "./utils/apiError.js";
 /* eslint-enable perfectionist/sort-imports */
 const app = express();
 
-// Tek reverse proxy arkasında doğru istemci IP'si için (rate limit anahtarı).
+// Correct client IP behind a single reverse proxy (rate limit key).
 app.set("trust proxy", 1);
 
 const allowedOrigins = ["http://localhost:3001"];
