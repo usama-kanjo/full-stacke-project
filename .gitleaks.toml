@@ -4,7 +4,7 @@ title = "KanjoLab gitleaks config"
 useDefault = true
 
 [allowlist]
-description = "Repoya ait masum dosyalar ve bilinen sizinti haritalari (legacy, rotasyonla gecersiz kildi)"
+description = "Safe repository files and known leak maps (legacy, invalidated by rotation)"
 paths = [
   "yarn\\.lock$",
   "package-lock\\.json$",

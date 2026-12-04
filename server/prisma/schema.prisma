@@ -13,10 +13,10 @@ enum Role {
 }
 
 enum OrderStatus {
-  PENDING     // Dişçi oluşturdu, teknisyen atandı
-  IN_PROGRESS // Teknisyen kabul etti, yapıyor
-  COMPLETED   // Teknisyen bitirdi
-  CANCELLED   // İptal edildi
+  PENDING     // Created by dentist, technician assigned
+  IN_PROGRESS // Technician accepted the job, working
+  COMPLETED   // Technician finished
+  CANCELLED   // Cancelled
 }
 
 model User {
@@ -71,12 +71,12 @@ model Technician {
   labName     String
   labAddress  String?
   labCity     String?
-  specialties String[] // ["Kron", "İmplant", "Protez"]
+  specialties String[] // ["Crown", "Implant", "Prosthesis"]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  orders   Order[]  // Atanan siparişler
+  orders   Order[]  // Assigned orders
 
   @@map("technicians")
 }
@@ -85,27 +85,27 @@ model Order {
   id          Int         @id @default(autoincrement())
   dentistId   Int
   
-  // Hasta bilgisi
+  // Patient info
   patientName String
-  toothNumber String?     // "12,13" veya "üst çene sol"
+  toothNumber String?     // "12,13" or "upper left jaw"
   
-  // İş detayı
-  workType    String      // "Zirkonyum Kron", "İmplant Üstü"
-  shade       String?     // Renk kodu: "A2", "BL1"
-  urgency     String      @default("NORMAL") // "NORMAL", "ACIL"
+  // Work details
+  workType    String      // "Zirconia Crown", "Implant Supported"
+  shade       String?     // Shade code: "A2", "BL1"
+  urgency     String      @default("NORMAL") // "NORMAL", "URGENT" (legacy: "ACIL")
   description String?     @db.Text
   
-  // Atama (DİREKT ATAMA - teklif sistemi yok)
+  // Assignment (DIRECT ASSIGNMENT - no bidding system)
   technicianId Int?
   
-  // Durum
+  // Status
   status      OrderStatus @default(PENDING)
   
-  // Fiyat (sonradan belirlenebilir)
+  // Price (can be set later)
   price       Decimal?    @db.Decimal(10, 2)
   currency    String      @default("TRY")
   
-  // Zamanlar
+  // Timestamps
   deadline    DateTime?
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
@@ -118,4 +118,3 @@ model Order {
   @@index([status])
   @@map("orders")
 }
-

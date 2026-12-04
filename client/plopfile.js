@@ -1,6 +1,6 @@
 export default function (plop) {
   plop.setGenerator("atom", {
-    description: "Atom component (en küçük UI birimi)",
+    description: "Atom component (smallest UI unit)",
     prompts: [
       {
         type: "input",
@@ -34,7 +34,7 @@ export default function (plop) {
   });
 
   plop.setGenerator("molecule", {
-    description: "Molecule component (atomlardan oluşan grup)",
+    description: "Molecule component (group of atoms)",
     prompts: [
       {
         type: "input",
@@ -68,7 +68,7 @@ export default function (plop) {
   });
 
   plop.setGenerator("organism", {
-    description: "Organism component (karmaşık UI bölümü)",
+    description: "Organism component (complex UI section)",
     prompts: [
       {
         type: "input",
@@ -102,7 +102,7 @@ export default function (plop) {
   });
 
   plop.setGenerator("page", {
-    description: "Page component (Next.js App Router sayfası)",
+    description: "Page component (Next.js App Router page)",
     prompts: [
       {
         type: "input",
