@@ -28,7 +28,10 @@ Each milestone item maps to a GitHub issue for auto-accept:
 - [x] User registration + bcrypt hashing
 - [x] Email verification (6-digit code, ONLINE/OFFLINE)
 - [x] Resend verification code
-- [x] JWT token (httpOnly cookie + Bearer fallback)
+- [x] JWT access token (15m, httpOnly cookie + Bearer fallback)
+- [x] Refresh tokens (30d, SHA-256 hashed in DB, rotation, max 3 sessions)
+- [x] `/user/refresh`, `/user/logout` (revokes current), `/user/logout-all`
+- [x] Email-based verification/resend (`email` + code, no token needed)
 - [x] Login/Logout
 - [x] Forgot/Reset password (6-digit code)
 - [x] Change password (authenticated)
@@ -41,6 +44,7 @@ Each milestone item maps to a GitHub issue for auto-accept:
 - [x] Rate limiting — 7 rules (login/register/verify/resend/forgot/reset + global), `express-rate-limit`
 - [x] Rate limit acceptance tests (`yarn test:rate-limit`, 38/38)
 - [x] Secure auth codes — `crypto.randomInt`, HMAC-SHA256 hashes, 5-attempt lockout (FAZ 0.5)
+- [x] Refresh sessions — access 15m / refresh 30d hashed, rotation, logout-all, 3-session limit (FAZ 0.6)
 - [x] Custom test scripts
 
 ### Frontend (Client — Being Written From Scratch)
@@ -174,7 +178,8 @@ Each milestone item maps to a GitHub issue for auto-accept:
 
 ## Known Issues
 - Backend: Rate limit store is in-memory (counters reset on restart, Redis needed for multiple instances). `yarn build`/`yarn test` `scripts/` node types (P1-13, pre-existing).
-- Backend: `DB_TARGET=neon` points to an old schema (7 legacy users); the current schema is on `DB_TARGET=server` (`192.168.1.58`, empty). Migration history is not applied on either DB (`server` was built with `prisma db push`) — FAZ 0.5 was applied with `db push`; baseline before any `migrate deploy`.
+- Backend: `DB_TARGET=neon` points to an old schema (7 legacy users); the current schema is on `DB_TARGET=server` (`192.168.1.58`, empty; `.env` now targets `server`). Migration history is not applied on either DB (`server` was built with `prisma db push`) — FAZ 0.5 and 0.6 were applied with `db push`; baseline before any `migrate deploy`.
+- Backend: client contract for FAZ 0.6 is pending — `verify-email`/`resend-code` now require `email` in the body and the client auto-refresh interceptor does not exist yet (separate client branch).
 - Repo: `gitleaks` flags a historical JWT in `server/scripts/token.txt` (commit `62534bf`, file removed later). Rotate the token and consider history scrubbing.
 - Infra: home-lab Gitea remote was unreachable on 2026-12-05; GitHub pushes work.
 - Frontend: Auth flow, dashboard, profile, and settings pages complete. Next up: order management, global state, WebSocket, i18n.
