@@ -73,10 +73,10 @@ export function AuthModal({ open, onClose, onLoginSuccess }: AuthModalProps) {
   );
 
   const handleVerify = useCallback(
-    async (data: { verificationCode: string }) => {
+    async (data: { email: string; verificationCode: string }) => {
       setIsLoading(true);
       try {
-        await verifyEmail(data.verificationCode);
+        await verifyEmail(data.email, data.verificationCode);
         toast.success("Email verified!");
         handleClose();
         onLoginSuccess?.();
@@ -132,9 +132,9 @@ export function AuthModal({ open, onClose, onLoginSuccess }: AuthModalProps) {
     [sharedEmail, navigate],
   );
 
-  const handleResendCode = useCallback(async () => {
+  const handleResendCode = useCallback(async (email: string) => {
     try {
-      await resendCode();
+      await resendCode(email);
       toast.success("New verification code sent.");
     } catch (err) {
       toast.error(
@@ -166,6 +166,7 @@ export function AuthModal({ open, onClose, onLoginSuccess }: AuthModalProps) {
         onNavigate={navigate}
         isLoading={isLoading}
         onResend={handleResendCode}
+        email={sharedEmail}
       />
       <ForgotPasswordForm
         open={open && step === "forgot-password"}

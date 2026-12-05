@@ -22,8 +22,8 @@ type AuthContextValue = {
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<AuthResponse>;
   register: (email: string, password: string) => Promise<AuthResponse>;
-  verifyEmail: (code: string) => Promise<AuthResponse>;
-  resendCode: () => Promise<AuthResponse>;
+  verifyEmail: (email: string, code: string) => Promise<AuthResponse>;
+  resendCode: (email: string) => Promise<AuthResponse>;
   logout: () => Promise<void>;
   setUser: (user: User | null) => void;
 };
@@ -51,6 +51,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(async (email: string, password: string) => {
     const res = await authService.register({ email, password });
+    return res.data;
+  }, []);
+
+  const verifyEmail = useCallback(async (email: string, code: string) => {
+    const res = await authService.verifyEmail({
+      email,
+      verificationCode: code,
+    });
     const u = res.data.data.user;
     if (u) {
       setUser({
@@ -64,20 +72,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res.data;
   }, []);
 
-  const verifyEmail = useCallback(async (code: string) => {
-    const res = await authService.verifyEmail({ verificationCode: code });
-    return res.data;
-  }, []);
-
-  const resendCode = useCallback(async () => {
-    const res = await authService.resendCode();
+  const resendCode = useCallback(async (email: string) => {
+    const res = await authService.resendCode({ email });
     return res.data;
   }, []);
 
   const logout = useCallback(async () => {
-    await authService.logout();
-    setUser(null);
-    router.push("/");
+    try {
+      await authService.logout();
+    } finally {
+      setUser(null);
+      router.push("/");
+    }
   }, [router]);
 
   return (

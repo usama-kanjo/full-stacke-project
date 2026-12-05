@@ -42,6 +42,7 @@ export const registerSchema = z
   });
 
 export const verifyEmailSchema = z.object({
+  email: emailSchema,
   verificationCode: verificationCodeSchema,
 });
 
