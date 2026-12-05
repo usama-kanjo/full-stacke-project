@@ -4,8 +4,8 @@ import jwt, { type SignOptions } from "jsonwebtoken";
 import { prisma } from "../config/database.js";
 import jwtConfig from "../config/jwt.js";
 import ApiError from "../utils/apiError.js";
+import { generateSecureCode } from "../utils/crypto.js";
 import {
-  generateVerificationCode,
   sendPasswordResetEmail,
   sendVerificationCode,
 } from "./emailService.js";
@@ -20,7 +20,7 @@ export const register = async (email: string, password: string) => {
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
-  const verificationCode = generateVerificationCode();
+  const verificationCode = generateSecureCode();
   const verificationExpires = new Date(Date.now() + 10 * 60 * 1000);
 
   const user = await prisma.user.create({
@@ -132,7 +132,7 @@ export const resendCode = async (userId: number) => {
     throw new ApiError("Email already verified", 400);
   }
 
-  const newCode = generateVerificationCode();
+  const newCode = generateSecureCode();
   const newExpires = new Date(Date.now() + 10 * 60 * 1000);
 
   await prisma.user.update({
@@ -235,7 +235,7 @@ export const forgotPassword = async (email: string) => {
     throw new ApiError("Please verify your email first", 400);
   }
 
-  const resetCode = generateVerificationCode();
+  const resetCode = generateSecureCode();
   const resetExpires = new Date(Date.now() + 10 * 60 * 1000);
 
   await prisma.user.update({
