@@ -1,14 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import jwtConfig from "../config/jwt.js";
 import * as authService from "../services/authService.js";
-
-type CookieOptions = {
-  httpOnly: boolean;
-  secure: boolean;
-  sameSite: "lax";
-  maxAge: number;
-  domain?: string;
-};
+import * as sessionService from "../services/sessionService.js";
 
 export const register = async (
   req: Request,
@@ -18,17 +11,6 @@ export const register = async (
   try {
     const { email, password } = req.body;
     const result = await authService.register(email, password);
-
-    const cookieOptions: CookieOptions = {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: jwtConfig.JWT_COOKIE_EXPIRES * 24 * 60 * 60 * 1000,
-    };
-    if (process.env.NODE_ENV === "production" && process.env.COOKIE_DOMAIN) {
-      cookieOptions.domain = process.env.COOKIE_DOMAIN;
-    }
-    res.cookie("token", result.token, cookieOptions);
 
     res.status(201).json({
       status: result.status,
@@ -49,16 +31,11 @@ export const login = async (
     const { email, password } = req.body;
     const result = await authService.login(email, password);
 
-    const cookieOptions: CookieOptions = {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: jwtConfig.JWT_COOKIE_EXPIRES * 24 * 60 * 60 * 1000,
-    };
-    if (process.env.NODE_ENV === "production" && process.env.COOKIE_DOMAIN) {
-      cookieOptions.domain = process.env.COOKIE_DOMAIN;
-    }
-    res.cookie("token", result.token, cookieOptions);
+    await sessionService.createSession(res, {
+      id: result.data.user.id,
+      email: result.data.user.email,
+      isVerified: result.data.user.isVerified,
+    });
 
     res.status(200).json({
       status: result.status,
@@ -76,19 +53,14 @@ export const verifyEmail = async (
   next: NextFunction,
 ) => {
   try {
-    const { verificationCode } = req.body;
-    const result = await authService.verifyEmail(
-      req.user!.id,
-      verificationCode,
-    );
+    const { email, verificationCode } = req.body;
+    const result = await authService.verifyEmail(email, verificationCode);
 
-    const cookieOptions = {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax" as const,
-      maxAge: 90 * 24 * 60 * 60 * 1000,
-    };
-    res.cookie("token", result.token, cookieOptions);
+    await sessionService.createSession(res, {
+      id: result.data.user.id,
+      email: result.data.user.email,
+      isVerified: true,
+    });
 
     res.status(200).json({
       status: result.status,
@@ -106,7 +78,9 @@ export const resendCode = async (
   next: NextFunction,
 ) => {
   try {
-    const result = await authService.resendCode(req.user!.id);
+    const { email } = req.body;
+    const result = await authService.resendCode(email);
+
     res.status(200).json({
       status: result.status,
       message: result.message,
@@ -122,10 +96,52 @@ export const logout = async (
   next: NextFunction,
 ) => {
   try {
-    const result = await authService.logout(req, res);
+    await sessionService.revokeSession(
+      req.user!.id,
+      req.cookies?.[jwtConfig.REFRESH_COOKIE],
+      res,
+    );
+
     res.status(200).json({
-      status: result.status,
-      message: result.message,
+      status: "success",
+      message: "Logged out successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const refresh = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    await sessionService.refreshSession(
+      req.cookies?.[jwtConfig.REFRESH_COOKIE],
+      res,
+    );
+
+    res.status(200).json({
+      status: "success",
+      message: "Session refreshed",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const logoutAll = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    await sessionService.revokeAllSessions(req.user!.id, res);
+
+    res.status(200).json({
+      status: "success",
+      message: "All sessions revoked",
     });
   } catch (error) {
     next(error);

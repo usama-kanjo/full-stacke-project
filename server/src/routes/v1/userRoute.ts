@@ -1,7 +1,7 @@
 import express from "express";
 import * as authController from "../../controllers/authController.js";
 import * as userController from "../../controllers/userController.js";
-import { protect, softProtect } from "../../middlewares/authMiddleware.js";
+import { protect } from "../../middlewares/authMiddleware.js";
 import {
   forgotPasswordLimiter,
   loginLimiter,
@@ -16,7 +16,9 @@ import {
   createUserValidator,
   forgotPasswordValidator,
   loginUserValidator,
+  resendCodeValidator,
   resetPasswordValidator,
+  verifyEmailValidator,
 } from "../../validators/userValidator.js";
 
 const router = express.Router();
@@ -31,13 +33,15 @@ router
 
 router
   .route("/verify-email")
-  .post(verifyEmailLimiter, softProtect, authController.verifyEmail);
+  .post(verifyEmailLimiter, verifyEmailValidator, authController.verifyEmail);
 
 router
   .route("/resend-code")
-  .post(softProtect, resendCodeLimiter, authController.resendCode);
+  .post(resendCodeLimiter, resendCodeValidator, authController.resendCode);
 
 router.route("/logout").post(protect, authController.logout);
+router.route("/logout-all").post(protect, authController.logoutAll);
+router.post("/refresh", authController.refresh);
 
 router
   .route("/complete-profile")
