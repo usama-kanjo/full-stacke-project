@@ -105,10 +105,11 @@ Each milestone item maps to a GitHub issue for auto-accept:
 - [x] Consolidated Dependabot refresh #86 — react/react-dom `19.3.1`, dotenv `^18.0.10`, server typescript `^6.0.3`, root-workspace Dependabot config
 - [x] Security group #92 — next `16.4.5` (+ zod/sharp/body-parser/fast-uri/follow-redirects/hono/proxy-addr)
 - [x] Consolidated Dependabot refresh #93 — sonner `^2.0.8`, @types/react `^19.3.3`, date-fns `^4.4.0`, eslint-plugin-n `^18.6.0`, globals `^17.6.0`, prettier `^3.10.1`
+- [x] Security group #94 — `qs` 6.17.1, `cross-spawn` 7.1.2 (transitive)
 - [x] Closed superseded PRs #65, #76, #77, #84, #85, #87–#91
 - [ ] #80 — `@antfu/eslint-config` 9 → 10 (major; deferred to a dedicated branch)
 - [ ] Rotate the historical JWT in `server/scripts/token.txt` (commit `62534bf`)
-- [x] Sync `main` → `refactor/frontend-rewrite` after the refreshes (`793da6c`, `b60a6ac`); `yarn validate` green
+- [x] Sync `main` → `refactor/frontend-rewrite` after the refreshes (`793da6c`, `b60a6ac`, `e641b7e`); `yarn validate` green
 
 ## Milestones
 
