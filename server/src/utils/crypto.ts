@@ -1,5 +1,5 @@
 import { Buffer } from "node:buffer";
-import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomInt, timingSafeEqual } from "node:crypto";
 
 const CODE_LENGTH = 6;
 
@@ -38,3 +38,10 @@ export const verifyCodeHash = (
   const stored = Buffer.from(storedHash, "hex");
   return incoming.length === stored.length && timingSafeEqual(incoming, stored);
 };
+
+/**
+ * Hashes a refresh token before storing it in the database.
+ * These tokens are long random strings, so a plain SHA-256 digest is enough.
+ */
+export const hashToken = (token: string): string =>
+  createHash("sha256").update(token).digest("hex");
