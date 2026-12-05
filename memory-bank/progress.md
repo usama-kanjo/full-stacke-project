@@ -10,13 +10,13 @@ Each milestone item maps to a GitHub issue for auto-accept:
 | #2 | Clinic creation page | OPEN |
 | #5 | Build clinic creation form UI | OPEN |
 | #6 | Add clinic listing and detail pages | OPEN |
-| #31 | Implement Authentication Pages | OPEN |
-| #32 | Add Profile Completion UI | OPEN |
-| #33 | Build Dashboard Layout | OPEN |
-| #34 | Set Up API Client | OPEN |
-| #35 | Implement Auth Context | OPEN |
-| #36 | Add Toast Notifications | OPEN |
-| #37 | Expand Atomic Design Hierarchy | OPEN |
+| #31 | Implement Authentication Pages | CLOSED (2026-12-05) |
+| #32 | Add Profile Completion UI | CLOSED (2026-12-05) |
+| #33 | Build Dashboard Layout | PARTIAL — layout done, responsive pending |
+| #34 | Set Up API Client | CLOSED (2026-12-05) |
+| #35 | Implement Auth Context | CLOSED (2026-12-05) |
+| #36 | Add Toast Notifications | CLOSED (2026-12-05) |
+| #37 | Expand Atomic Design Hierarchy | CLOSED (2026-12-05) |
 | #38 | Add Frontend Testing Suite | OPEN |
 
 ---

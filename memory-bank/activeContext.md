@@ -17,22 +17,24 @@ Issues are tracked so that when a PR/commit references one, it's automatically a
 | # | Title | Labels | Created |
 |---|-------|--------|---------|
 | 38 | Add Frontend Testing Suite (Unit & Integration Tests) | — | 2026-05-20 |
-| 37 | Expand Atomic Design Hierarchy (Add Molecules, Organisms, Templates) | — | 2026-05-20 |
-| 36 | Add Toast Notifications (Install & Configure Sonner) | — | 2026-05-20 |
-| 35 | Implement Auth Context (React Context for Global Auth State) | — | 2026-05-20 |
-| 34 | Set Up API Client (Axios/Fetch Instance with Interceptors) | — | 2026-05-20 |
 | 33 | Build Dashboard Layout (Header, Sidebar, Responsive Layout) | — | 2026-05-20 |
-| 32 | Add Profile Completion UI (Role Selection Screen) | — | 2026-05-20 |
-| 31 | Implement Authentication Pages (Login, Register, Email Verification, Password Reset) | — | 2026-05-20 |
 | 6 | Add clinic listing and detail pages | — | 2026-05-18 |
 | 5 | Build clinic creation form UI | `help wanted` | 2026-05-18 |
 | 2 | إدراج صفحة من أجل إنشاء عيادات (Add clinic page) | `enhancement` | 2026-04-21 |
 
+> #33 is partially done: Header, Sidebar, and DashboardTemplate exist; responsive breakpoints are still missing.
+
 ### CLOSED Issues
-| # | Title | Labels | Created |
-|---|-------|--------|---------|
-| 4 | Create backend API for clinic CRUD | — | 2026-05-18 |
-| 3 | Design database schema for clinics | — | 2026-05-18 |
+| # | Title | Labels | Created | Closed |
+|---|-------|--------|---------|--------|
+| 37 | Expand Atomic Design Hierarchy (Add Molecules, Organisms, Templates) | — | 2026-05-20 | 2026-12-05 |
+| 36 | Add Toast Notifications (Install & Configure Sonner) | — | 2026-05-20 | 2026-12-05 |
+| 35 | Implement Auth Context (React Context for Global Auth State) | — | 2026-05-20 | 2026-12-05 |
+| 34 | Set Up API Client (Axios/Fetch Instance with Interceptors) | — | 2026-05-20 | 2026-12-05 |
+| 32 | Add Profile Completion UI (Role Selection Screen) | — | 2026-05-20 | 2026-12-05 |
+| 31 | Implement Authentication Pages (Login, Register, Email Verification, Password Reset) | — | 2026-05-20 | 2026-12-05 |
+| 4 | Create backend API for clinic CRUD | — | 2026-05-18 | 2026-05-18 |
+| 3 | Design database schema for clinics | — | 2026-05-18 | 2026-05-18 |
 
 ### Auto-Accept Rule
 When a PR or commit references an issue number (e.g., `Closes #5`, `Fixes #31`), the linked work is automatically accepted. This memory bank serves as the source of truth for all active/open issues.
@@ -55,6 +57,7 @@ The server is fully functional — we are only focusing on the frontend.
 All milestones 1-3 are complete. Auth flow, dashboard layout, profile page, and settings page are built. Next: order management.
 
 ## Recent Changes
+- **Issue triage** (2026-12-05) — Audited all 13 GitHub issues against the code. Closed #31, #32, #34, #35, #36, #37 with evidence-based completion comments; left #33 open with a partial-progress note (Header/Sidebar/template done, responsive breakpoints missing). #38 (frontend tests) and clinic issues #2/#5/#6 remain open.
 - **Wiki refresh** (branch `docs/wiki-refresh`, 2026-12-05) — Rewrote all five existing wiki pages (Home, Installation, API, User Guide, FAQ) against the current code and added five new pages: `Architecture.md`, `Database.md`, `Development.md`, `Deployment.md`, `Security.md`, plus `_Sidebar.md`. Corrected `DB_TARGET`/env docs, Node >= 20.9 requirement, yarn-only scripts, JWT cookie (not JSON) transport, rate limits/429, modal auth flow, and documented known limitations (P1-13 build, missing seed, unwired `CORS_ORIGINS`, in-memory limiter, auth state not persisted, dead order links). Root/client/server READMEs now link the new pages. English-only, consistent with the docs policy.
 - **English-only project docs** (branch `chore/english-only`, 2026-12-05) — Translated all Turkish content outside `Plans/` to English: rate-limit comments/test output, memory bank, `.agent/rules`, Prisma/Plop/script comments, gitleaks description, and wiki labels/sample data. Turkish + Arabic README translations and `Plans/` remain untouched by design.
 - **FAZ 0.4 — Rate Limiting** (branch `feat/rate-limiting`, 2026-12-05) — `express-rate-limit@8.7.5` + `server/src/middlewares/rateLimitMiddleware.ts`: login 5/15 min, register 3/hour, verify-email 10/15 min, resend-code 3/hour/email, forgot-password 3/hour/email, reset-password 5/15 min, global 300/15 min. `app.set("trust proxy", 1)`. `RATE_LIMIT_DISABLED` env flag (test/local). `yarn test:rate-limit` (38/38 passed) + `server/scripts/test/rateLimit.ts`. P0-4 closed.
