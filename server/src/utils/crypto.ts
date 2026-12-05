@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 
 const CODE_LENGTH = 6;
