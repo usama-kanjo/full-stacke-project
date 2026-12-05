@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Branch
-`docs/wiki-refresh` (docs-only; based on `refactor/frontend-rewrite`)
+`refactor/frontend-rewrite`
 
 ## Work Branch Log
 Only **open** (unmerged) branches are tracked here (see Hard Rules). Merged rows are removed — git history is the source of truth for completed work.
@@ -9,7 +9,6 @@ Only **open** (unmerged) branches are tracked here (see Hard Rules). Merged rows
 | Branch | Scope | Status |
 |--------|-------|--------|
 | `feat/db-target-switcher` | `DB_TARGET` switcher code (isolated) | **OPEN** — PR #73 → `main` |
-| `docs/wiki-refresh` | Full wiki refresh + 5 new pages + Known Limitations | **OPEN** — docs-only |
 
 ## GitHub Issues (All — Auto-Accept Enabled)
 Issues are tracked so that when a PR/commit references one, it's automatically accepted.
