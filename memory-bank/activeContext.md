@@ -6,7 +6,7 @@
 ## Work Branch Log
 Only **open** (unmerged) branches are tracked here (see Hard Rules). Merged rows are removed — git history is the source of truth for completed work.
 
-No open work branches as of 2026-12-05. The dependency-refresh branches (`chore/deps-refresh`, `chore/deps-refresh-2`) were merged to `main` via PRs #86 and #93.
+No open work branches as of 2026-12-06. The dependency-refresh branches (`chore/deps-refresh`, `chore/deps-refresh-2`) were merged to `main` via PRs #86 and #93.
 
 ## GitHub Issues (All — Auto-Accept Enabled)
 Issues are tracked so that when a PR/commit references one, it's automatically accepted.
@@ -52,6 +52,8 @@ When a PR or commit references an issue number (e.g., `Closes #5`, `Fixes #31`),
 ## Current Focus
 Rewriting the frontend from scratch using **Atomic Design Pattern**. Old client components have been completely cleaned out. Building a systematic, scalable frontend architecture from the ground up.
 
+In parallel, FAZ 0 (critical security hardening) is being closed: 0.4 rate limiting and 0.5 secure codes are done. Next is 0.6 (short-lived JWT + refresh tokens).
+
 ## Sync Notes
 - **2026-12-05 — `main` → `refactor/frontend-rewrite` sync #3** (`e641b7e`): security transitive updates `qs` 6.17.1 and `cross-spawn` 7.1.2. Only `yarn.lock` conflicted; unified the `qs@^6.12.3/^6.14.0/^6.14.1/^6.16.1` ranges on 6.17.1. `yarn install --frozen-lockfile` and `yarn validate` pass.
 - **2026-12-05 — `main` → `refactor/frontend-rewrite` sync #2** (`b60a6ac`, `--no-ff`): brought in next `^16.4.5` (security release), sonner `^2.0.8`, `@types/react ^19.3.3`, and server `date-fns ^4.4.0`, `eslint-plugin-n ^18.6.0`, `globals ^17.6.0`, `prettier ^3.10.1`. Conflicts resolved: `client/package.json` = rewrite structure with the new versions (no `eslint-config-next`), `server/package.json` = kept `express-rate-limit`, took main's bump versions, `yarn.lock` = ours + `yarn install`, next pinned to `16.4.5`, registry URLs normalized to `registry.yarnpkg.com`. Single React `19.3.1` copy. `yarn validate` passes.
@@ -64,6 +66,7 @@ The server is fully functional — we are only focusing on the frontend.
 All milestones 1-3 are complete. Auth flow, dashboard layout, profile page, and settings page are built. Next: order management.
 
 ## Recent Changes
+- **FAZ 0.5 — Secure auth codes** (branch `feat/secure-auth-codes`, 2026-12-06) — Added `server/src/utils/crypto.ts`: `generateSecureCode` (`crypto.randomInt`, leading zeros kept), `hashCode` (HMAC-SHA256 with `JWT_SECRET`), `verifyCodeHash` (`timingSafeEqual`). Verification/reset codes are now stored hashed (`VARCHAR(64)`); `emailVerificationAttempts` / `passwordResetAttempts` counters lock a code after 5 wrong tries. Legacy plaintext codes are cleared. Applied to the `server` DB target via `prisma db push` (0 rows; column widen + counters + dropped `emailVerificationCode` index). E2E verified: 5 wrong → 6th correct rejected, resend/new reset code works, login with new password 200. `yarn validate` green.
 - **Branch/ref cleanup** (2026-12-05) — Deleted stale local `refs/remotes/pr/{65,76,77,84,85}` and origin Dependabot branches whose PRs were closed (`client/react-dom-19.3.1`, `npm_and_yarn-86ed0ba802`, `prettier-3.10.1`). Kept only PR #80 and its branch `dependabot/npm_and_yarn/server/antfu/eslint-config-10.0.0`. `ee286b6` (PR #76 head) was never merged; its content (react 19.3.1) is already on `main` via #86.
 - **Dependency maintenance** (2026-12-05) — Merged #86 (react/react-dom 19.3.1, dotenv ^18.0.10, typescript ^6.0.3, Dependabot root workspace), #92 (security group: next 16.4.5 + zod/sharp/body-parser/etc.), #93 (sonner ^2.0.8, @types/react ^19.3.3, date-fns ^4.4.0, eslint-plugin-n ^18.6.0, globals ^17.6.0, prettier ^3.10.1), and #94 (qs 6.17.1, cross-spawn 7.1.2). Closed superseded Dependabot PRs #65, #76, #77, #84, #85, #87–#91. Only #80 (`@antfu/eslint-config` 10) remains open and deferred.
 - **Issue triage** (2026-12-05) — Audited all 13 GitHub issues against the code. Closed #31, #32, #34, #35, #36, #37 with evidence-based completion comments; left #33 open with a partial-progress note (Header/Sidebar/template done, responsive breakpoints missing). #38 (frontend tests) and clinic issues #2/#5/#6 remain open.
@@ -162,7 +165,8 @@ All milestones 1-3 are complete. Auth flow, dashboard layout, profile page, and 
 ## Known Issues (Backend)
 - Rate limit store is in-memory: counters reset on server restart and are not shared across multiple instances (Redis store needed for production).
 - `yarn build` / `yarn test` `tsc -p tsconfig.scripts.json` cannot find node types (P1-13, pre-existing).
-- Server `src/` is working; rate limiting was added in FAZ 0.4.
+- Server `src/` is working; rate limiting was added in FAZ 0.4 and secure code hashing in FAZ 0.5.
+- **DB targets / migration drift (2026-12-06):** `server/.env` has `DB_TARGET=neon`, but that Neon database still holds the old schema (7 legacy users, `name`/`password`/`roleId`, `docter`/`laboratory` tables) and does not match the current code. The current schema lives on `DB_TARGET=server` (`192.168.1.58:5543/mydatabase`, empty). Neither DB has the repo's Prisma migration history applied (`server` was created via `prisma db push`), so FAZ 0.5 was applied with `db push`. Do **not** run `prisma migrate deploy` against these DBs without baselining first.
 
 ## Known Issues (Frontend — To Be Resolved in This Branch)
 1. ~~Old `authService.ts` endpoints did not match the server — to be rewritten from scratch~~ ✅ Resolved
@@ -176,6 +180,8 @@ All milestones 1-3 are complete. Auth flow, dashboard layout, profile page, and 
 9. Turkish leftovers in UI strings (`DashboardHome` "Rol"/"Durum", `LoginForm` placeholder "ornek@email.com")
 
 ## Next Steps
+- [ ] FAZ 0.6 — short-lived JWT (15m) + refresh token + `/user/refresh` + `/user/logout-all` + `sessionService`.
+- [x] FAZ 0.5 — secure code generation, hashing and 5-attempt lockout (branch `feat/secure-auth-codes`).
 - [ ] Optionally migrate `@antfu/eslint-config` to v10 on a dedicated branch (PR #80) — requires lint autofix + rule triage.
 - [ ] Rotate the historical JWT exposed in `server/scripts/token.txt` (commit `62534bf`).
 - [ ] Order management frontend (Milestone 4) — list/create/detail pages.
