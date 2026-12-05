@@ -27,13 +27,15 @@ model User {
   isProfileComplete        Boolean  @default(false)
 
   // Email verification
-  emailVerificationCode    String?  @db.VarChar(6)
-  emailVerificationExpires DateTime?
-  isVerified               Boolean  @default(false)
+  emailVerificationCode     String?  @db.VarChar(64)
+  emailVerificationExpires  DateTime?
+  emailVerificationAttempts Int      @default(0)
+  isVerified                Boolean  @default(false)
 
   // Password reset
-  passwordResetCode        String?  @db.VarChar(6)
-  passwordResetExpires     DateTime?
+  passwordResetCode         String?  @db.VarChar(64)
+  passwordResetExpires      DateTime?
+  passwordResetAttempts     Int      @default(0)
 
   createdAt                DateTime @default(now())
   updatedAt                DateTime @updatedAt
@@ -41,7 +43,6 @@ model User {
   dentist     Dentist?
   technician  Technician?
 
-  @@index([emailVerificationCode])
   @@index([isVerified])
   @@map("users")
 }
