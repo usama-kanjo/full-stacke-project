@@ -40,6 +40,8 @@ router
   .post(resendCodeLimiter, resendCodeValidator, authController.resendCode);
 
 router.route("/logout").post(protect, authController.logout);
+router.route("/logout-all").post(protect, authController.logoutAll);
+router.post("/refresh", authController.refresh);
 
 router
   .route("/complete-profile")

@@ -111,6 +111,43 @@ export const logout = async (
   }
 };
 
+export const refresh = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    await sessionService.refreshSession(
+      req.cookies?.[jwtConfig.REFRESH_COOKIE],
+      res,
+    );
+
+    res.status(200).json({
+      status: "success",
+      message: "Session refreshed",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const logoutAll = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    await sessionService.revokeAllSessions(req.user!.id, res);
+
+    res.status(200).json({
+      status: "success",
+      message: "All sessions revoked",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const forgotPassword = async (
   req: Request,
   res: Response,
