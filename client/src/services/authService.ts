@@ -89,12 +89,16 @@ export const authService = {
     return api.post<AuthResponse>("/user/login", data);
   },
 
-  verifyEmail(data: { verificationCode: string }) {
+  verifyEmail(data: { email: string; verificationCode: string }) {
     return api.post<AuthResponse>("/user/verify-email", data);
   },
 
-  resendCode() {
-    return api.post<AuthResponse>("/user/resend-code");
+  resendCode(data: { email: string }) {
+    return api.post<AuthResponse>("/user/resend-code", data);
+  },
+
+  me() {
+    return api.get<AuthResponse>("/user/me");
   },
 
   forgotPassword(data: { email: string }) {
@@ -107,6 +111,10 @@ export const authService = {
 
   logout() {
     return api.post<AuthResponse>("/user/logout");
+  },
+
+  logoutAll() {
+    return api.post<AuthResponse>("/user/logout-all");
   },
 
   completeProfile(data: {

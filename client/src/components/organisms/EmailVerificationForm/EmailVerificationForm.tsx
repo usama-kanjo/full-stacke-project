@@ -1,21 +1,26 @@
 "use client";
 
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect } from "react";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { FormField } from "@/components/molecules/FormField";
 import { Modal } from "@/components/molecules/Modal";
 import { useForm } from "@/hooks";
-import { verificationCodeSchema, verifyEmailSchema } from "@/lib/schemas";
+import {
+  emailSchema,
+  verificationCodeSchema,
+  verifyEmailSchema,
+} from "@/lib/schemas";
 import styles from "./EmailVerificationForm.module.css";
 
 type EmailVerificationFormProps = {
   open: boolean;
   onClose: () => void;
-  onSubmit: (data: { verificationCode: string }) => Promise<void>;
+  onSubmit: (data: { email: string; verificationCode: string }) => Promise<void>;
   onNavigate: (step: "login") => void;
   isLoading?: boolean;
-  onResend?: () => Promise<void>;
+  onResend?: (email: string) => Promise<void>;
+  email?: string;
 };
 
 const NON_DIGIT = /\D/g;
@@ -27,16 +32,25 @@ export function EmailVerificationForm({
   onNavigate,
   isLoading = false,
   onResend,
+  email = "",
 }: EmailVerificationFormProps) {
   const { getFieldProps, handleSubmit, setValues } = useForm({
     schema: verifyEmailSchema,
     fieldSchemas: {
+      email: emailSchema,
       verificationCode: verificationCodeSchema,
     },
-    initialValues: { verificationCode: "" },
+    initialValues: { email, verificationCode: "" },
   });
 
+  const emailField = getFieldProps("email");
   const codeField = getFieldProps("verificationCode");
+
+  useEffect(() => {
+    if (email) {
+      setValues(prev => ({ ...prev, email }));
+    }
+  }, [email, setValues]);
 
   const handleCodeChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -53,6 +67,15 @@ export function EmailVerificationForm({
         <p className={styles.description}>
           Enter the 6-digit verification code sent to your email.
         </p>
+        <FormField label="Email" error={emailField.error}>
+          <Input
+            type="email"
+            placeholder="you@example.com"
+            value={emailField.value}
+            onChange={emailField.onChange}
+            onBlur={emailField.onBlur}
+          />
+        </FormField>
         <FormField label="Verification Code" error={codeField.error}>
           <Input
             type="text"
@@ -71,7 +94,7 @@ export function EmailVerificationForm({
             <button
               type="button"
               className={styles.link}
-              onClick={onResend}
+              onClick={() => onResend(emailField.value)}
             >
               Resend code
             </button>
