@@ -25,6 +25,8 @@ model User {
   passwordHash             String
   role                     Role?
   isProfileComplete        Boolean  @default(false)
+  maxActiveSessions        Int      @default(3)
+  validTokens              String[] @default([])
 
   // Email verification
   emailVerificationCode     String?  @db.VarChar(64)
