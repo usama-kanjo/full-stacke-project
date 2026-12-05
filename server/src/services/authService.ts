@@ -5,7 +5,11 @@ import { prisma } from "../config/database.js";
 import jwtConfig from "../config/jwt.js";
 import ApiError from "../utils/apiError.js";
 import {
-  generateVerificationCode,
+  generateSecureCode,
+  hashCode,
+  verifyCodeHash,
+} from "../utils/crypto.js";
+import {
   sendPasswordResetEmail,
   sendVerificationCode,
 } from "./emailService.js";
@@ -20,15 +24,16 @@ export const register = async (email: string, password: string) => {
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
-  const verificationCode = generateVerificationCode();
+  const verificationCode = generateSecureCode();
   const verificationExpires = new Date(Date.now() + 10 * 60 * 1000);
 
   const user = await prisma.user.create({
     data: {
       email,
       passwordHash: hashedPassword,
-      emailVerificationCode: verificationCode,
+      emailVerificationCode: hashCode(verificationCode),
       emailVerificationExpires: verificationExpires,
+      emailVerificationAttempts: 0,
       isVerified: false,
     },
   });
@@ -77,15 +82,50 @@ export const verifyEmail = async (userId: number, code: string | number) => {
     throw new ApiError("Email already verified", 400);
   }
 
-  const codeStr = String(code).trim();
-  const dbCodeStr = String(user.emailVerificationCode).trim();
-
-  if (dbCodeStr !== codeStr) {
-    throw new ApiError("Invalid verification code", 400);
+  if (user.emailVerificationAttempts >= 5) {
+    throw new ApiError(
+      "Too many invalid attempts. Please request a new code.",
+      400,
+    );
   }
 
-  if (new Date() > (user.emailVerificationExpires ?? new Date())) {
-    throw new ApiError("Verification code has expired", 400);
+  if (!user.emailVerificationCode || !user.emailVerificationExpires) {
+    throw new ApiError(
+      "No active verification code. Please request a new one.",
+      400,
+    );
+  }
+
+  if (new Date() > user.emailVerificationExpires) {
+    throw new ApiError(
+      "Verification code has expired. Please request a new one.",
+      400,
+    );
+  }
+
+  const codeStr = String(code).trim();
+
+  if (!verifyCodeHash(codeStr, user.emailVerificationCode)) {
+    const attempts = user.emailVerificationAttempts + 1;
+    const exhausted = attempts >= 5;
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        emailVerificationAttempts: attempts,
+        ...(exhausted && {
+          emailVerificationCode: null,
+          emailVerificationExpires: null,
+        }),
+      },
+    });
+
+    throw new ApiError(
+      exhausted
+        ? "Too many invalid attempts. Please request a new code."
+        : "Invalid verification code",
+      400,
+    );
   }
 
   const updatedUser = await prisma.user.update({
@@ -94,6 +134,7 @@ export const verifyEmail = async (userId: number, code: string | number) => {
       isVerified: true,
       emailVerificationCode: null,
       emailVerificationExpires: null,
+      emailVerificationAttempts: 0,
     },
   });
 
@@ -132,14 +173,15 @@ export const resendCode = async (userId: number) => {
     throw new ApiError("Email already verified", 400);
   }
 
-  const newCode = generateVerificationCode();
+  const newCode = generateSecureCode();
   const newExpires = new Date(Date.now() + 10 * 60 * 1000);
 
   await prisma.user.update({
     where: { id: userId },
     data: {
-      emailVerificationCode: newCode,
+      emailVerificationCode: hashCode(newCode),
       emailVerificationExpires: newExpires,
+      emailVerificationAttempts: 0,
     },
   });
 
@@ -235,14 +277,15 @@ export const forgotPassword = async (email: string) => {
     throw new ApiError("Please verify your email first", 400);
   }
 
-  const resetCode = generateVerificationCode();
+  const resetCode = generateSecureCode();
   const resetExpires = new Date(Date.now() + 10 * 60 * 1000);
 
   await prisma.user.update({
     where: { id: user.id },
     data: {
-      passwordResetCode: resetCode,
+      passwordResetCode: hashCode(resetCode),
       passwordResetExpires: resetExpires,
+      passwordResetAttempts: 0,
     },
   });
 
@@ -270,6 +313,13 @@ export const resetPassword = async (
     throw new ApiError("Invalid reset request", 400);
   }
 
+  if (user.passwordResetAttempts >= 5) {
+    throw new ApiError(
+      "Too many invalid attempts. Please request a new reset code.",
+      400,
+    );
+  }
+
   if (!user.passwordResetCode || !user.passwordResetExpires) {
     throw new ApiError("Invalid reset request", 400);
   }
@@ -282,10 +332,28 @@ export const resetPassword = async (
   }
 
   const codeStr = String(code).trim();
-  const dbCodeStr = String(user.passwordResetCode).trim();
 
-  if (dbCodeStr !== codeStr) {
-    throw new ApiError("Invalid reset code", 400);
+  if (!verifyCodeHash(codeStr, user.passwordResetCode)) {
+    const attempts = user.passwordResetAttempts + 1;
+    const exhausted = attempts >= 5;
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        passwordResetAttempts: attempts,
+        ...(exhausted && {
+          passwordResetCode: null,
+          passwordResetExpires: null,
+        }),
+      },
+    });
+
+    throw new ApiError(
+      exhausted
+        ? "Too many invalid attempts. Please request a new reset code."
+        : "Invalid reset code",
+      400,
+    );
   }
 
   const hashedPassword = await bcrypt.hash(newPassword, 10);
@@ -296,6 +364,7 @@ export const resetPassword = async (
       passwordHash: hashedPassword,
       passwordResetCode: null,
       passwordResetExpires: null,
+      passwordResetAttempts: 0,
     },
   });
 
