@@ -5,14 +5,10 @@
 
 version: 2
 updates:
+  # Yarn workspaces monorepo: use the repository root so Dependabot updates
+  # the shared workspace lockfile (yarn.lock) together with each package.json.
   - package-ecosystem: "npm"
-    directory: "/server"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
-
-  - package-ecosystem: "npm"
-    directory: "/client"
+    directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
