@@ -17,6 +17,33 @@ export const loginUserValidator = [
   validatorMiddleware,
 ];
 
+export const verifyEmailValidator = [
+  check("email")
+    .trim()
+    .normalizeEmail()
+    .notEmpty()
+    .withMessage("Email is required")
+    .isEmail()
+    .withMessage("Please enter a valid email address"),
+  check("verificationCode")
+    .notEmpty()
+    .withMessage("Verification code is required")
+    .isLength({ min: 6, max: 6 })
+    .withMessage("Verification code must be 6 digits"),
+  validatorMiddleware,
+];
+
+export const resendCodeValidator = [
+  check("email")
+    .trim()
+    .normalizeEmail()
+    .notEmpty()
+    .withMessage("Email is required")
+    .isEmail()
+    .withMessage("Please enter a valid email address"),
+  validatorMiddleware,
+];
+
 export const createUserValidator = [
   check("email")
     .trim()

@@ -1,8 +1,5 @@
-import type { Request, Response } from "express";
 import bcrypt from "bcryptjs";
-import jwt, { type SignOptions } from "jsonwebtoken";
 import { prisma } from "../config/database.js";
-import jwtConfig from "../config/jwt.js";
 import ApiError from "../utils/apiError.js";
 import {
   generateSecureCode,
@@ -38,16 +35,6 @@ export const register = async (email: string, password: string) => {
     },
   });
 
-  const signOptions: SignOptions = {
-    expiresIn: jwtConfig.JWT_EXPIRES_IN as `${number}d`,
-  };
-
-  const token = jwt.sign(
-    { id: user.id, email: user.email, isVerified: false },
-    jwtConfig.JWT_SECRET,
-    signOptions,
-  );
-
   await sendVerificationCode({ email: user.email, code: verificationCode });
 
   const { emailVerificationCode: _, ...rest } = user;
@@ -67,12 +54,11 @@ export const register = async (email: string, password: string) => {
     message:
       "Registration successful! Please check your email for the 6-digit verification code.",
     data: { user: userWithoutPassword },
-    token,
   };
 };
 
-export const verifyEmail = async (userId: number, code: string | number) => {
-  const user = await prisma.user.findUnique({ where: { id: userId } });
+export const verifyEmail = async (email: string, code: string | number) => {
+  const user = await prisma.user.findUnique({ where: { email } });
 
   if (!user) {
     throw new ApiError("User not found", 404);
@@ -110,7 +96,7 @@ export const verifyEmail = async (userId: number, code: string | number) => {
     const exhausted = attempts >= 5;
 
     await prisma.user.update({
-      where: { id: userId },
+      where: { id: user.id },
       data: {
         emailVerificationAttempts: attempts,
         ...(exhausted && {
@@ -129,7 +115,7 @@ export const verifyEmail = async (userId: number, code: string | number) => {
   }
 
   const updatedUser = await prisma.user.update({
-    where: { id: userId },
+    where: { id: user.id },
     data: {
       isVerified: true,
       emailVerificationCode: null,
@@ -138,20 +124,9 @@ export const verifyEmail = async (userId: number, code: string | number) => {
     },
   });
 
-  const verifySignOptions: SignOptions = {
-    expiresIn: jwtConfig.JWT_EXPIRES_IN as `${number}d`,
-  };
-
-  const newToken = jwt.sign(
-    { id: updatedUser.id, email: updatedUser.email, isVerified: true },
-    jwtConfig.JWT_SECRET,
-    verifySignOptions,
-  );
-
   return {
     status: "success",
     message: "Email verified successfully",
-    token: newToken,
     data: {
       user: {
         id: updatedUser.id,
@@ -162,22 +137,22 @@ export const verifyEmail = async (userId: number, code: string | number) => {
   };
 };
 
-export const resendCode = async (userId: number) => {
-  const user = await prisma.user.findUnique({ where: { id: userId } });
+export const resendCode = async (email: string) => {
+  const user = await prisma.user.findUnique({ where: { email } });
 
-  if (!user) {
-    throw new ApiError("User not found", 404);
-  }
-
-  if (user.isVerified) {
-    throw new ApiError("Email already verified", 400);
+  if (!user || user.isVerified) {
+    return {
+      status: "success",
+      message:
+        "If an account with that email needs verification, a new code has been sent.",
+    };
   }
 
   const newCode = generateSecureCode();
   const newExpires = new Date(Date.now() + 10 * 60 * 1000);
 
   await prisma.user.update({
-    where: { id: userId },
+    where: { id: user.id },
     data: {
       emailVerificationCode: hashCode(newCode),
       emailVerificationExpires: newExpires,
@@ -194,7 +169,8 @@ export const resendCode = async (userId: number) => {
 
   return {
     status: "success",
-    message: "New verification code sent to your email",
+    message:
+      "If an account with that email needs verification, a new code has been sent.",
   };
 };
 
@@ -221,16 +197,6 @@ export const login = async (email: string, password: string) => {
     throw new ApiError("Incorrect email or password", 401);
   }
 
-  const loginSignOptions: SignOptions = {
-    expiresIn: jwtConfig.JWT_EXPIRES_IN as `${number}d`,
-  };
-
-  const token = jwt.sign(
-    { id: user.id, email: user.email, isVerified: user.isVerified },
-    jwtConfig.JWT_SECRET,
-    loginSignOptions,
-  );
-
   const { emailVerificationCode: _, ...rest } = user;
   const userWithoutPassword = {
     ...rest,
@@ -245,21 +211,7 @@ export const login = async (email: string, password: string) => {
   return {
     status: "success",
     message: "Login successful",
-    token,
     data: { user: userWithoutPassword },
-  };
-};
-
-export const logout = async (req: Request, res: Response) => {
-  res.clearCookie("token");
-
-  if (process.env.NODE_ENV === "development") {
-    console.log("User logged out:", req.user?.email);
-  }
-
-  return {
-    status: "success",
-    message: "Logged out successfully",
   };
 };
 

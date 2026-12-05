@@ -15,7 +15,15 @@ const extractToken = (req: Request): string | undefined => {
 };
 
 const getUserFromToken = async (token: string) => {
-  const decoded = jwt.verify(token, jwtConfig.JWT_SECRET) as { id: number };
+  const decoded = jwt.verify(token, jwtConfig.JWT_SECRET) as {
+    id: number;
+    type?: string;
+  };
+
+  if (decoded.type !== "access") {
+    throw new ApiError("Invalid token type", 401);
+  }
+
   return prisma.user.findUnique({ where: { id: decoded.id } });
 };
 
@@ -35,7 +43,16 @@ export const protect = async (
     );
   }
 
-  const currentUser = await getUserFromToken(token);
+  let currentUser: Awaited<ReturnType<typeof getUserFromToken>>;
+
+  try {
+    currentUser = await getUserFromToken(token);
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return next(error);
+    }
+    return next(new ApiError("Session expired. Please log in again.", 401));
+  }
 
   if (!currentUser) {
     return next(
@@ -54,32 +71,5 @@ export const protect = async (
 
   const { passwordHash: _, ...userWithoutPassword } = currentUser;
   req.user = userWithoutPassword;
-  next();
-};
-
-export const softProtect = async (
-  req: Request,
-  _res: Response,
-  next: NextFunction,
-) => {
-  const token = extractToken(req);
-
-  if (!token) {
-    return next(
-      new ApiError(
-        "You are not logged in! Please log in to get access.",
-        401,
-      ),
-    );
-  }
-
-  try {
-    const currentUser = await getUserFromToken(token);
-    if (currentUser) {
-      const { passwordHash: _, ...userWithoutPassword } = currentUser;
-      req.user = userWithoutPassword;
-    }
-  } catch { }
-
   next();
 };

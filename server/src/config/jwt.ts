@@ -23,7 +23,6 @@ const jwtConfig = {
   JWT_SECRET: process.env.JWT_SECRET,
   JWT_EXPIRES_IN: accessExpires,
   JWT_REFRESH_EXPIRES_IN: refreshExpires,
-  JWT_COOKIE_EXPIRES: Number(process.env.JWT_COOKIE_EXPIRES) || 30,
   ACCESS_COOKIE: "token",
   REFRESH_COOKIE: "refreshToken",
   REFRESH_COOKIE_PATH: "/api/v1/user",
