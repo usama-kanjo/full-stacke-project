@@ -6,6 +6,7 @@ const mockAuthValue = {
   user: null,
   isLoading: false,
   isAuthenticated: false,
+  isRestoring: false,
   login: async () => ({ status: "success", message: "", data: {} }),
   register: async () => ({ status: "success", message: "", data: {} }),
   verifyEmail: async () => ({ status: "success", message: "", data: {} }),

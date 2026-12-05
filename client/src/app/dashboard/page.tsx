@@ -9,13 +9,17 @@ import { useAuth } from "@/hooks/useAuth";
 import { authService } from "@/services/authService";
 
 export default function DashboardPage() {
-  const { user, setUser } = useAuth();
+  const { user, setUser, isRestoring } = useAuth();
   const router = useRouter();
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkingProfile, setCheckingProfile] = useState(true);
 
   useEffect(() => {
+    if (isRestoring) {
+      return;
+    }
+
     if (!user) {
       router.push("/");
       return;
@@ -24,7 +28,7 @@ export default function DashboardPage() {
       setShowProfileModal(true);
     }
     setCheckingProfile(false);
-  }, [user, router]);
+  }, [user, isRestoring, router]);
 
   const handleProfileSubmit = useCallback(async (data: Parameters<typeof authService.completeProfile>[0]) => {
     setIsSubmitting(true);
@@ -44,7 +48,7 @@ export default function DashboardPage() {
     }
   }, [user, setUser]);
 
-  if (checkingProfile)
+  if (checkingProfile || isRestoring)
   { return null; }
 
   return (

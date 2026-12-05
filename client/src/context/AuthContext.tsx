@@ -5,6 +5,7 @@ import {
   createContext,
   type ReactNode,
   useCallback,
+  useEffect,
   useState,
 } from "react";
 import { type AuthResponse, authService } from "@/services/authService";
@@ -20,6 +21,7 @@ type User = {
 type AuthContextValue = {
   user: User | null;
   isAuthenticated: boolean;
+  isRestoring: boolean;
   login: (email: string, password: string) => Promise<AuthResponse>;
   register: (email: string, password: string) => Promise<AuthResponse>;
   verifyEmail: (email: string, code: string) => Promise<AuthResponse>;
@@ -32,7 +34,39 @@ export const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [isRestoring, setIsRestoring] = useState(true);
   const router = useRouter();
+
+  useEffect(() => {
+    let active = true;
+
+    authService
+      .me()
+      .then((res) => {
+        const u = res.data.data.user;
+        if (active && u) {
+          setUser({
+            id: u.id,
+            email: u.email,
+            isVerified: u.isVerified,
+            isProfileComplete: u.isProfileComplete,
+            role: u.role,
+          });
+        }
+      })
+      .catch(() => {
+        // Guest: no valid session to restore.
+      })
+      .finally(() => {
+        if (active) {
+          setIsRestoring(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const login = useCallback(async (email: string, password: string) => {
     const res = await authService.login({ email, password });
@@ -91,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         isAuthenticated: !!user,
+        isRestoring,
         login,
         register,
         verifyEmail,
