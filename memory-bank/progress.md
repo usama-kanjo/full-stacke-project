@@ -32,6 +32,7 @@ Each milestone item maps to a GitHub issue for auto-accept:
 - [x] Refresh tokens (30d, SHA-256 hashed in DB, rotation, max 3 sessions)
 - [x] `/user/refresh`, `/user/logout` (revokes current), `/user/logout-all`
 - [x] Email-based verification/resend (`email` + code, no token needed)
+- [x] `GET /user/me` — session restore payload (role, verification, profile flags)
 - [x] Login/Logout
 - [x] Forgot/Reset password (6-digit code)
 - [x] Change password (authenticated)
@@ -74,6 +75,9 @@ Each milestone item maps to a GitHub issue for auto-accept:
 - [x] **Toggle** molecule component
 - [x] Axios + Sonner (installed)
 - [x] API client + auth service (lib/api.ts + services/authService.ts)
+- [x] Automatic session refresh — 401 → `/user/refresh` → retry, single-flight (client)
+- [x] Session restore on load — `GET /user/me` + `isRestoring` guard
+- [x] Email-based verification/resend payloads (`email` + code)
 - [x] AuthContext + useAuth hook + useAuthModal hook
 - [x] **AuthModal** organism — Each auth form is a self-contained modal popup
 - [x] **LoginForm**, **RegisterForm**, **EmailVerificationForm** organisms
@@ -179,7 +183,8 @@ Each milestone item maps to a GitHub issue for auto-accept:
 ## Known Issues
 - Backend: Rate limit store is in-memory (counters reset on restart, Redis needed for multiple instances). `yarn build`/`yarn test` `scripts/` node types (P1-13, pre-existing).
 - Backend: `DB_TARGET=neon` points to an old schema (7 legacy users); the current schema is on `DB_TARGET=server` (`192.168.1.58`, empty; `.env` now targets `server`). Migration history is not applied on either DB (`server` was built with `prisma db push`) — FAZ 0.5 and 0.6 were applied with `db push`; baseline before any `migrate deploy`.
-- Backend: client contract for FAZ 0.6 is pending — `verify-email`/`resend-code` now require `email` in the body and the client auto-refresh interceptor does not exist yet (separate client branch).
+- Frontend: the refresh interceptor is per-tab (no cross-tab lock yet); two tabs refreshing at the same time can race the rotation. A `BroadcastChannel`/`storage` lock is a future improvement.
+- Frontend: Storybook mocks must include `isRestoring` in `AuthContext` values (updated in all six stories).
 - Repo: `gitleaks` flags a historical JWT in `server/scripts/token.txt` (commit `62534bf`, file removed later). Rotate the token and consider history scrubbing.
 - Infra: home-lab Gitea remote was unreachable on 2026-12-05; GitHub pushes work.
 - Frontend: Auth flow, dashboard, profile, and settings pages complete. Next up: order management, global state, WebSocket, i18n.
