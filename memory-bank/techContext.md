@@ -11,30 +11,42 @@
 - **Generated Client**: `src/generated/prisma/` (import with `.js` extension for ESM)
 - **Auth**: `jsonwebtoken` 9, `bcryptjs` 3
 - **Validation**: `express-validator` 7
-- **Email**: `nodemailer` 8 (Gmail SMTP)
+- **Email**: `nodemailer` 10 (Gmail SMTP)
+- **Config**: `dotenv` ^18.0.10
+- **Utils**: `date-fns` ^4.4.0
+- **Lint/format (dev)**: `eslint` 10, `@antfu/eslint-config` ^9.0.0, `eslint-plugin-n` ^18.6.0, `prettier` ^3.10.1, `globals` ^17.6.0
 - **Rate limiting**: `express-rate-limit` 8 — `src/middlewares/rateLimitMiddleware.ts` (in-memory store; Redis needed for multi-instance)
 - **Dev Tools**: `tsx` (TypeScript execution), Prisma Studio
 
 ### Frontend (client/) — BEING REWRITTEN
-- **Framework**: Next.js 16 (`^16.2.6`, App Router)
+- **Framework**: Next.js 16 (`^16.4.5`, App Router; lockfile pins `16.4.5`)
 - **Language**: TypeScript (`^6.0.3`)
-- **UI Library**: React 19 (`^19.2.6`)
+- **UI Library**: React 19 (`^19.3.1`, single copy in the workspace)
 - **Styling**: CSS Modules (`.module.css`)
 - **Architecture**: Atomic Design Pattern
 - **Storybook**: `@storybook/nextjs ^10.4.0`, configured and working
 - **Code Generator**: Plop (`plopfile.js`) with custom `.hbs` templates
 - **Design Tokens**: Custom tokens system (colors, spacing, typography, z-index, transitions)
 - **Barrel Export**: `components/index.ts` re-exports all 10 components
-- **Linting**: `@antfu/eslint-config`
+- **Linting**: `@antfu/eslint-config` (`@types/react ^19.3.3` for types)
+- **Notifications**: `sonner` ^2.0.8
 - **Validation**: zod (`^4.4.3`) with centralized schemas in `lib/schemas/`
 - **Validation Helper**: `formatZodErrors` in `lib/schemas/index.ts` — converts Zod issues to `Record<string, string>`
 
+### Installed (previously planned)
+- **HTTP Client**: Axios `^1.16.1` (`withCredentials: true`)
+- **Notifications**: Sonner `^2.0.8` (toast library)
+
 ### Planned / Future Dependencies
-- **HTTP Client**: Axios (withCredentials: true)
-- **Notifications**: Sonner (toast library)
 - **WebSocket**: Socket.IO (real-time notifications)
 - **Global State Management**: TBD (Context API / Zustand / Redux)
 - **i18n**: next-intl or react-i18next (Arabic + English)
+
+### Dependency Update Workflow
+- Dependabot targets the **repository root** (`directory: "/"`) because this is a Yarn workspaces monorepo with a single `yarn.lock`.
+- Individual Dependabot PRs frequently touch the same lockfile. Prefer one consolidated branch (bump `package.json` files, run `yarn install`, verify) over merging them one by one; close the superseded PRs.
+- Keep `yarn.lock` registry URLs normalized to `https://registry.yarnpkg.com/` and avoid duplicate React copies when resolving peer ranges.
+- `@antfu/eslint-config` v10 (PR #80) is a major upgrade and still open — migrate on its own branch.
 
 ## Development Setup
 - **Package Manager**: yarn ONLY — never use npm (workspaces)
@@ -51,7 +63,7 @@
 - **Behavior**: `git push origin <ref>` / `git push` / `git push --all` / `--tags` push to BOTH remotes. Fetch stays GitHub-only.
 - **Lab access**: SSH on **port 2222** (`git.kanjo.shop`); SSH key `~/.ssh/id_ed25519` registered on Gitea account `usama-kanjo`. HTTPS presents a self-signed cert, so SSH is used.
 - **Lab repo status**: pristine/empty initially; first full sync (2026-10-15) pushed `main`, `refactor/frontend-rewrite`, tags `v0.1.0`, `v0.1.1`.
-- **Note**: if the lab is unreachable a push may report failure even though GitHub succeeded (push URLs are attempted separately); verify GitHub before retrying.
+- **Note**: if the lab is unreachable a push may report failure even though GitHub succeeded (push URLs are attempted separately); verify GitHub before retrying. On 2026-12-05 the lab was unreachable (`Network is unreachable` on port 2222), so `main`/`refactor` updates reached GitHub only.
 
 ## NPM Scripts (Server)
 | Script | Command |

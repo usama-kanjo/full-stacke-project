@@ -6,9 +6,7 @@
 ## Work Branch Log
 Only **open** (unmerged) branches are tracked here (see Hard Rules). Merged rows are removed — git history is the source of truth for completed work.
 
-| Branch | Scope | Status |
-|--------|-------|--------|
-| `feat/db-target-switcher` | `DB_TARGET` switcher code (isolated) | **OPEN** — PR #73 → `main` |
+No open work branches as of 2026-12-05. The dependency-refresh branches (`chore/deps-refresh`, `chore/deps-refresh-2`) were merged to `main` via PRs #86 and #93.
 
 ## GitHub Issues (All — Auto-Accept Enabled)
 Issues are tracked so that when a PR/commit references one, it's automatically accepted.
@@ -42,13 +40,20 @@ When a PR or commit references an issue number (e.g., `Closes #5`, `Fixes #31`),
 ---
 
 ## PRs to `main`
-- **#69** — `docs/readmes-main` → `main`: i18n READMEs (EN/TR/AR) for root, client, server (docs-only, no code). **Merged** (commit `8fbad2e` on main).
-- **#70** — `docs/plan-roadmap-to-main` → `main`: 12-month planning docs (`Plans/`, 22 files, incl. P1-13 server scripts build bug log, doc version 1.1). Docs-only, no code. Branch created from `origin/main`. Awaiting review/merge on GitHub.
+- **#69** — `docs/readmes-main`: i18n READMEs (EN/TR/AR). **Merged** (`8fbad2e`).
+- **#70** — `docs/plan-roadmap-to-main`: 12-month planning docs (`Plans/`). **Merged**.
+- **#73** — `feat/db-target-switcher`: `DB_TARGET` switcher. **Merged** (`4c7cdf3`).
+- **#86** — `chore/deps-refresh`: consolidated react/react-dom 19.3.1, dotenv ^18.0.10, typescript ^6.0.3 + root-workspace Dependabot config. **Merged** (`40aa022`).
+- **#92** — security group: next 16.4.5, zod 4.6.7, sharp/body-parser/fast-uri/follow-redirects/hono/proxy-addr. **Merged** (`5fe4e2d`).
+- **#93** — `chore/deps-refresh-2`: sonner ^2.0.8, @types/react ^19.3.3, date-fns ^4.4.0, eslint-plugin-n ^18.6.0, globals ^17.6.0, prettier ^3.10.1. **Merged** (`7066772`).
+- **#80** — `@antfu/eslint-config` 9 → 10 (major, `/server`): **left open**, deferred to its own branch. Not merge-ready without lint migration.
 
 ## Current Focus
 Rewriting the frontend from scratch using **Atomic Design Pattern**. Old client components have been completely cleaned out. Building a systematic, scalable frontend architecture from the ground up.
 
 ## Sync Notes
+- **2026-12-05 — `main` → `refactor/frontend-rewrite` sync #2** (`b60a6ac`, `--no-ff`): brought in next `^16.4.5` (security release), sonner `^2.0.8`, `@types/react ^19.3.3`, and server `date-fns ^4.4.0`, `eslint-plugin-n ^18.6.0`, `globals ^17.6.0`, `prettier ^3.10.1`. Conflicts resolved: `client/package.json` = rewrite structure with the new versions (no `eslint-config-next`), `server/package.json` = kept `express-rate-limit`, took main's bump versions, `yarn.lock` = ours + `yarn install`, next pinned to `16.4.5`, registry URLs normalized to `registry.yarnpkg.com`. Single React `19.3.1` copy. `yarn validate` passes.
+- **2026-12-05 — `main` → `refactor/frontend-rewrite` sync #1** (`793da6c`, `--no-ff`): brought in react/react-dom `19.3.1`, dotenv `^18.0.10`, the root-workspace Dependabot config, and README/CI/server updates. Conflicts: `client/package.json` = ours with `^19.3.1`; `server/package.json` auto-merged; `yarn.lock` deduped to one React 19.3.1 + one scheduler 0.28 block. `yarn validate` passes.
 - **2026-10-11 — `main` → `refactor/frontend-rewrite` sync** (`0b8d184`, `--no-ff`): brought CI/CD workflows (ESLint, Release Drafter, labeler), README PR #69, and server dependency bumps from main. Conflicts resolved: `client/package.json` = ours (rewrite deps), `server/package.json` = took main's `nodemailer ^10.0.14`, `yarn.lock` regenerated via `yarn install`. `yarn validate` passes.
 - **Known (pre-existing, NOT from this merge):** `server` `yarn build`/`yarn test` fail on `tsc -p tsconfig.scripts.json` (`scripts/` can't find node types). Confirmed identical on `origin/main`. Server `src/` typecheck passes.
 
@@ -57,6 +62,7 @@ The server is fully functional — we are only focusing on the frontend.
 All milestones 1-3 are complete. Auth flow, dashboard layout, profile page, and settings page are built. Next: order management.
 
 ## Recent Changes
+- **Dependency maintenance** (2026-12-05) — Merged #86 (react/react-dom 19.3.1, dotenv ^18.0.10, typescript ^6.0.3, Dependabot root workspace), #92 (security group: next 16.4.5 + zod/sharp/body-parser/etc.), and #93 (sonner ^2.0.8, @types/react ^19.3.3, date-fns ^4.4.0, eslint-plugin-n ^18.6.0, globals ^17.6.0, prettier ^3.10.1). Closed superseded Dependabot PRs #65, #76, #77, #84, #85, #87–#91. Only #80 (`@antfu/eslint-config` 10) remains open and deferred.
 - **Issue triage** (2026-12-05) — Audited all 13 GitHub issues against the code. Closed #31, #32, #34, #35, #36, #37 with evidence-based completion comments; left #33 open with a partial-progress note (Header/Sidebar/template done, responsive breakpoints missing). #38 (frontend tests) and clinic issues #2/#5/#6 remain open.
 - **Wiki refresh** (branch `docs/wiki-refresh`, 2026-12-05) — Rewrote all five existing wiki pages (Home, Installation, API, User Guide, FAQ) against the current code and added five new pages: `Architecture.md`, `Database.md`, `Development.md`, `Deployment.md`, `Security.md`, plus `_Sidebar.md`. Corrected `DB_TARGET`/env docs, Node >= 20.9 requirement, yarn-only scripts, JWT cookie (not JSON) transport, rate limits/429, modal auth flow, and documented known limitations (P1-13 build, missing seed, unwired `CORS_ORIGINS`, in-memory limiter, auth state not persisted, dead order links). Root/client/server READMEs now link the new pages. English-only, consistent with the docs policy.
 - **English-only project docs** (branch `chore/english-only`, 2026-12-05) — Translated all Turkish content outside `Plans/` to English: rate-limit comments/test output, memory bank, `.agent/rules`, Prisma/Plop/script comments, gitleaks description, and wiki labels/sample data. Turkish + Arabic README translations and `Plans/` remain untouched by design.
@@ -145,6 +151,11 @@ All milestones 1-3 are complete. Auth flow, dashboard layout, profile page, and 
 - **Future: Global State Management** — beyond simple Context API
 - **Versioning & release tagging (ADR-013):** SemVer annotated tags (`vX.Y.Z`) on `main` at every phase close + month-end ritual, via Release Drafter notes. Next version after the rewrite: `v0.2.0` (`v0.1.0`/`v0.1.1` are pre-rewrite, on old history).
 
+## Known Issues (Repo & CI)
+- **Historical secret in git history:** `gitleaks` flags a JWT in `server/scripts/token.txt` at commit `62534bf` (file removed later in `67361d5`). Present on `main`'s history; `gitleaks` on the rewrite branch currently reports no leaks, but any `main`-based branch fails `yarn validate` at the gitleaks step. Recommend rotating that JWT and (optionally) scrubbing history before making the repo public.
+- **Gitea remote unreachable (2026-12-05):** pushes to the home-lab remote fail with `Network is unreachable` / timeout after GitHub succeeds. GitHub is the working source of truth; retry the lab later.
+- **Client lint is broken on `main` (pre-existing):** `eslint 10` vs `eslint-plugin-react 7.x` bundled by `eslint-config-next 16.3.6`. The `Lint Check` workflow is `disabled_manually`; the rewrite branch drops `eslint-config-next` and lints cleanly.
+
 ## Known Issues (Backend)
 - Rate limit store is in-memory: counters reset on server restart and are not shared across multiple instances (Redis store needed for production).
 - `yarn build` / `yarn test` `tsc -p tsconfig.scripts.json` cannot find node types (P1-13, pre-existing).
@@ -162,6 +173,9 @@ All milestones 1-3 are complete. Auth flow, dashboard layout, profile page, and 
 9. Turkish leftovers in UI strings (`DashboardHome` "Rol"/"Durum", `LoginForm` placeholder "ornek@email.com")
 
 ## Next Steps
+- [ ] Optionally migrate `@antfu/eslint-config` to v10 on a dedicated branch (PR #80) — requires lint autofix + rule triage.
+- [ ] Rotate the historical JWT exposed in `server/scripts/token.txt` (commit `62534bf`).
+- [ ] Order management frontend (Milestone 4) — list/create/detail pages.
 - [x] Plop generator templates created (atom, molecule, organism)
 - [x] Atomic Design folder structure created
 - [x] Design tokens system created (colors, spacing, typography)

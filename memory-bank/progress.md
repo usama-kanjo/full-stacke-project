@@ -101,6 +101,15 @@ Each milestone item maps to a GitHub issue for auto-accept:
 - [x] Order model (with OrderStatus enum)
 - [x] All indexes and relations
 
+## Dependency Maintenance
+- [x] Consolidated Dependabot refresh #86 — react/react-dom `19.3.1`, dotenv `^18.0.10`, server typescript `^6.0.3`, root-workspace Dependabot config
+- [x] Security group #92 — next `16.4.5` (+ zod/sharp/body-parser/fast-uri/follow-redirects/hono/proxy-addr)
+- [x] Consolidated Dependabot refresh #93 — sonner `^2.0.8`, @types/react `^19.3.3`, date-fns `^4.4.0`, eslint-plugin-n `^18.6.0`, globals `^17.6.0`, prettier `^3.10.1`
+- [x] Closed superseded PRs #65, #76, #77, #84, #85, #87–#91
+- [ ] #80 — `@antfu/eslint-config` 9 → 10 (major; deferred to a dedicated branch)
+- [ ] Rotate the historical JWT in `server/scripts/token.txt` (commit `62534bf`)
+- [x] Sync `main` → `refactor/frontend-rewrite` after the refreshes (`793da6c`, `b60a6ac`); `yarn validate` green
+
 ## Milestones
 
 ### Milestone 1: Foundation (Atomic Structure)
@@ -163,5 +172,7 @@ Each milestone item maps to a GitHub issue for auto-accept:
 
 ## Known Issues
 - Backend: Rate limit store is in-memory (counters reset on restart, Redis needed for multiple instances). `yarn build`/`yarn test` `scripts/` node types (P1-13, pre-existing).
+- Repo: `gitleaks` flags a historical JWT in `server/scripts/token.txt` (commit `62534bf`, file removed later). Rotate the token and consider history scrubbing.
+- Infra: home-lab Gitea remote was unreachable on 2026-12-05; GitHub pushes work.
 - Frontend: Auth flow, dashboard, profile, and settings pages complete. Next up: order management, global state, WebSocket, i18n.
 - **Code quality baseline**: Above checklist must be satisfied before considering any milestone "complete".
