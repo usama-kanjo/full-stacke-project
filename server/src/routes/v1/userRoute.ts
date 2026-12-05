@@ -39,6 +39,8 @@ router
   .route("/resend-code")
   .post(resendCodeLimiter, resendCodeValidator, authController.resendCode);
 
+router.get("/me", protect, authController.getMe);
+
 router.route("/logout").post(protect, authController.logout);
 router.route("/logout-all").post(protect, authController.logoutAll);
 router.post("/refresh", authController.refresh);

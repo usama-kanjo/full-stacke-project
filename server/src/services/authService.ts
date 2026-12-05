@@ -132,6 +132,8 @@ export const verifyEmail = async (email: string, code: string | number) => {
         id: updatedUser.id,
         email: updatedUser.email,
         isVerified: true,
+        role: updatedUser.role,
+        isProfileComplete: updatedUser.isProfileComplete,
       },
     },
   };
@@ -213,6 +215,25 @@ export const login = async (email: string, password: string) => {
     message: "Login successful",
     data: { user: userWithoutPassword },
   };
+};
+
+export const getMe = async (userId: number) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      isVerified: true,
+      isProfileComplete: true,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError("User not found", 404);
+  }
+
+  return { user };
 };
 
 export const forgotPassword = async (email: string) => {
