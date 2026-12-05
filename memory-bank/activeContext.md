@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Branch
-`refactor/frontend-rewrite`
+`docs/wiki-refresh` (docs-only; based on `refactor/frontend-rewrite`)
 
 ## Work Branch Log
 Only **open** (unmerged) branches are tracked here (see Hard Rules). Merged rows are removed — git history is the source of truth for completed work.
@@ -9,6 +9,7 @@ Only **open** (unmerged) branches are tracked here (see Hard Rules). Merged rows
 | Branch | Scope | Status |
 |--------|-------|--------|
 | `feat/db-target-switcher` | `DB_TARGET` switcher code (isolated) | **OPEN** — PR #73 → `main` |
+| `docs/wiki-refresh` | Full wiki refresh + 5 new pages + Known Limitations | **OPEN** — docs-only |
 
 ## GitHub Issues (All — Auto-Accept Enabled)
 Issues are tracked so that when a PR/commit references one, it's automatically accepted.
@@ -55,6 +56,7 @@ The server is fully functional — we are only focusing on the frontend.
 All milestones 1-3 are complete. Auth flow, dashboard layout, profile page, and settings page are built. Next: order management.
 
 ## Recent Changes
+- **Wiki refresh** (branch `docs/wiki-refresh`, 2026-12-05) — Rewrote all five existing wiki pages (Home, Installation, API, User Guide, FAQ) against the current code and added five new pages: `Architecture.md`, `Database.md`, `Development.md`, `Deployment.md`, `Security.md`, plus `_Sidebar.md`. Corrected `DB_TARGET`/env docs, Node >= 20.9 requirement, yarn-only scripts, JWT cookie (not JSON) transport, rate limits/429, modal auth flow, and documented known limitations (P1-13 build, missing seed, unwired `CORS_ORIGINS`, in-memory limiter, auth state not persisted, dead order links). Root/client/server READMEs now link the new pages. English-only, consistent with the docs policy.
 - **English-only project docs** (branch `chore/english-only`, 2026-12-05) — Translated all Turkish content outside `Plans/` to English: rate-limit comments/test output, memory bank, `.agent/rules`, Prisma/Plop/script comments, gitleaks description, and wiki labels/sample data. Turkish + Arabic README translations and `Plans/` remain untouched by design.
 - **FAZ 0.4 — Rate Limiting** (branch `feat/rate-limiting`, 2026-12-05) — `express-rate-limit@8.7.5` + `server/src/middlewares/rateLimitMiddleware.ts`: login 5/15 min, register 3/hour, verify-email 10/15 min, resend-code 3/hour/email, forgot-password 3/hour/email, reset-password 5/15 min, global 300/15 min. `app.set("trust proxy", 1)`. `RATE_LIMIT_DISABLED` env flag (test/local). `yarn test:rate-limit` (38/38 passed) + `server/scripts/test/rateLimit.ts`. P0-4 closed.
 - **Dual Remote (GitHub + Home Lab)** (2026-10-15) — `origin` now pushes to **two** remotes: GitHub (`full-stacke-project`) and the home lab Gitea (`ssh://git@git.kanjo.shop:2222/usama-kanjo/KanjoLab.git`). Added a second push URL via `git remote set-url --add --push origin ...`; fetch remains GitHub-only. First full sync pushed `main`, `refactor/frontend-rewrite`, and tags `v0.1.0`/`v0.1.1` to the lab. Lab SSH key (`~/.ssh/id_ed25519`) registered on Gitea `usama-kanjo`. See `techContext.md` → Git Remotes.
@@ -154,6 +156,8 @@ All milestones 1-3 are complete. Auth flow, dashboard layout, profile page, and 
 5. Emoji usage in some components should be replaced with SVG Icon component — ongoing
 6. Storybook stories for all organisms and templates — mostly done, verify coverage
 7. Order management frontend does not exist yet — future task
+8. Some legacy components still use `export default` despite the named-exports rule
+9. Turkish leftovers in UI strings (`DashboardHome` "Rol"/"Durum", `LoginForm` placeholder "ornek@email.com")
 
 ## Next Steps
 - [x] Plop generator templates created (atom, molecule, organism)

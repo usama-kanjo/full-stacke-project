@@ -2,23 +2,26 @@
 
 ## General
 
-### What is kanjoLab?
+### What is KanjoLab?
 
-kanjoLab is a dental lab order management system that connects dentists and lab technicians. Dentists can create work orders for prosthetic/dental work and assign them directly to technicians, with full status tracking.
+KanjoLab is a dental lab order management system that connects dentists and lab technicians. Dentists will create work orders for prosthetic/dental work and assign them directly to technicians, with full status tracking.
 
 ### Who is this platform for?
 
-The platform serves two user roles:
+Two roles:
+
 - **Dentists** — Create and assign dental work orders
 - **Lab Technicians** — Receive, work on, and complete orders
 
 ### What is the current status of the project?
 
-The **backend** (API, database, auth) is fully complete and working. The **frontend** is being rewritten from scratch using **Atomic Design Pattern** — all UI components (7 atoms + 10 molecules) are built, and pages/auth flows are in progress.
+- **Backend** (API, database, auth, rate limiting) — complete and working.
+- **Frontend** — auth modal flow, dashboard home, profile, and settings are complete.
+- **Order management** — not started; no order API routes or UI pages exist yet.
 
-### Is kanjoLab free and open-source?
+### Is KanjoLab free and open-source?
 
-Yes, this project is open-source under the ISC license.
+Yes, it is open-source under the ISC license. See [`LICENSE`](../LICENSE).
 
 ---
 
@@ -27,27 +30,27 @@ Yes, this project is open-source under the ISC license.
 ### What are the password requirements?
 
 - Minimum 8 characters
-- At least one uppercase letter (A-Z)
-- At least one number (0-9)
+- At least one uppercase letter (A–Z)
+- At least one number (0–9)
 
 ### I didn't receive the verification email. What should I do?
 
-1. Check your spam/junk folder
-2. If running in development mode, check **the server console** for the 6-digit code (look for `Verification code: XXXXXX`)
-3. Use the **resend code** button on the verification page
-4. Make sure you're running with a valid email configuration if using ONLINE mode
+1. Check your spam/junk folder.
+2. In development, check the **server console** — `SEND_MSG_METHOD=OFFLINE` prints the code there.
+3. Click the **resend** button in the verification modal (max 3 requests/hour).
+4. If using ONLINE mode, verify the Gmail App Password and `EMAIL_USERNAME`/`EMAIL_PASSWORD` values.
 
 ### My verification code expired. What now?
 
-Verification codes are valid for **10 minutes**. If yours expired, click the **"Resend Code"** button on the verification page to get a new one.
+Verification codes are valid for **10 minutes**. Resend a new code from the verification modal.
 
 ### Can I change my email address?
 
-Email address changes are not currently supported. This feature may be added in a future update.
+Not yet. Email changes are not supported.
 
 ### Can I delete my account?
 
-Account deletion is not currently available through the UI. Contact the system administrator if you need your account removed.
+Account deletion is not available through the UI. Contact the maintainer if you need an account removed.
 
 ---
 
@@ -55,34 +58,56 @@ Account deletion is not currently available through the UI. Contact the system a
 
 ### Can I change my role after completing my profile?
 
-No, the role is permanently assigned when you complete your profile. You cannot switch between DENTIST and LAB_TECHNICIAN after profile completion.
+No. The role is written once during profile completion and cannot be switched between `DENTIST` and `LAB_TECHNICIAN`.
 
 ### What happens if I choose the wrong role?
 
-You would need to contact the system administrator or register with a new account using a different email.
+There is no self-service role change. Register with a different email or contact the maintainer.
 
 ---
 
 ## Authentication & Security
 
-### How are my passwords stored?
+### How are passwords stored?
 
-Passwords are hashed using **bcryptjs** with a salt round of 10 before being stored in the database.
+Passwords are hashed with **bcryptjs** (salt rounds: 10). Plain passwords are never stored.
 
 ### How does authentication work?
 
-The system uses **JWT (JSON Web Tokens)** stored in **httpOnly cookies**. This means:
-- The token is not accessible via JavaScript (XSS protection)
-- It's automatically sent with every request
-- It can be automatically cleared on logout
+The server signs a **JWT** and stores it in an **httpOnly `token` cookie**:
+
+- Not accessible to client-side JavaScript (XSS mitigation)
+- Sent automatically by the browser
+- `SameSite=Lax`; `Secure` in production
+- Cleared on logout
 
 ### Is there a Bearer token option?
 
-Yes, for non-browser clients (like API testing tools), you can use the `Authorization: Bearer <token>` header as a fallback. The token is returned in registration and login responses.
+The auth middleware accepts `Authorization: Bearer <token>`. However, the JSON responses of `/register` and `/login` **do not include the token** — it is only set as an httpOnly cookie. To use Bearer auth, extract the token from the `Set-Cookie` header (or a cookie jar) and send it manually.
 
 ### What happens when my token expires?
 
-JWT tokens are configured to expire after **90 days** by default. After expiration, you'll need to log in again. The client automatically redirects to the login page on 401 responses.
+Token lifetime is controlled by `JWT_EXPIRES_IN` (default `90d` if unset; the example `.env` uses `15m`). The cookie lifetime is controlled by `JWT_COOKIE_EXPIRES` (days, default `90`). After expiration, log in again.
+
+### Does the client redirect automatically on 401?
+
+Not globally. The Axios interceptor turns API errors into rejected promises, and forms show toast messages. The dashboard redirects to `/` when the auth context has no user. There is no 401 interceptor that redirects every request to a login page.
+
+### Is there rate limiting?
+
+Yes. Global and per-endpoint limits apply under `/api/v1`:
+
+| Action | Limit |
+|--------|-------|
+| Global | 300 requests / 15 min / IP |
+| Login | 5 / 15 min / IP |
+| Register | 3 / hour / IP |
+| Verify email | 10 / 15 min / IP |
+| Reset password | 5 / 15 min / IP |
+| Forgot password | 3 / hour / email |
+| Resend code | 3 / hour / account |
+
+Exceeding a limit returns `429` with **“Too many requests. Please try again later.”** The store is in-memory, so restarting the server clears it.
 
 ---
 
@@ -90,16 +115,16 @@ JWT tokens are configured to expire after **90 days** by default. After expirati
 
 ### What email service does the platform use?
 
-The platform uses **Nodemailer** with **Gmail SMTP** for sending emails. You need a Gmail account with an App Password configured.
+**Nodemailer** with **Gmail SMTP**. ONLINE mode requires a Gmail account with an App Password.
 
-### What are ONLINE and OFFLINE email modes?
+### What are ONLINE and OFFLINE modes?
 
-- **ONLINE** (`SEND_MSG_METHOD=ONLINE`): Actually sends real emails via Gmail SMTP
-- **OFFLINE** (`SEND_MSG_METHOD=OFFLINE`): Prints verification codes to the server console — useful for development without email setup
+- **ONLINE** (`SEND_MSG_METHOD=ONLINE`): sends real email through Gmail SMTP.
+- **OFFLINE** (`SEND_MSG_METHOD=OFFLINE`): prints the 6-digit code to the server console.
 
 ### Can I use a different email provider?
 
-Yes, modify the `transporter` configuration in `server/src/services/emailService.ts` to use any SMTP provider.
+Yes. Change the `transporter` configuration in `server/src/services/emailService.ts` to any SMTP provider.
 
 ---
 
@@ -107,11 +132,15 @@ Yes, modify the `transporter` configuration in `server/src/services/emailService
 
 ### Can I create orders?
 
-The order management feature is **under development**. The database schema (including `Order` model with status tracking) is ready, but the API endpoints and UI are not yet implemented.
+Not yet. Order management is **under development**. The database schema (`Order` model and `OrderStatus` enum) is ready, but API routes and UI pages do not exist.
 
-### How does order assignment work?
+### Why do the Orders and New Order sidebar links fail?
 
-Orders use a **direct assignment model** — the dentist selects a specific technician when creating the order. There is no bidding system.
+They point to `/dashboard/orders` and `/dashboard/orders/new`, which have not been implemented. They will start working with order management.
+
+### How will order assignment work?
+
+Orders use a **direct assignment model** — the dentist will select a specific technician. There is no bidding system.
 
 ### What order statuses are available?
 
@@ -124,18 +153,26 @@ Orders use a **direct assignment model** — the dentist selects a specific tech
 
 ## Frontend Architecture
 
-### What is Atomic Design Pattern?
+### What is the Atomic Design Pattern?
 
-The frontend follows **Atomic Design** — a methodology for creating design systems with five distinct levels:
-- **Atoms** — Smallest UI units (Button, Input, Label, Icon, etc.)
-- **Molecules** — Combinations of atoms (FormField, Card, Toast, etc.)
-- **Organisms** — Complex UI sections (LoginForm, Header, Sidebar)
-- **Templates** — Page layouts
-- **Pages** — Full pages
+A methodology for building design systems in five levels:
+
+- **Atoms** — Smallest UI units (Button, Input, Label, Icon…)
+- **Molecules** — Combinations of atoms (FormField, Card, Modal…)
+- **Organisms** — Complex sections (LoginForm, Header, Sidebar…)
+- **Templates** — Page layouts (AuthTemplate, DashboardTemplate)
+- **Pages** — App Router routes (`/`, `/dashboard`…)
+
+### What components exist today?
+
+- **Atoms (7):** Button, Badge, Input, Label, Icon, Spinner, Typography
+- **Molecules (10):** FormField, PasswordInput, Card, Avatar, Modal, Toast, Tabs, Dropdown, Checkbox, Toggle
+- **Organisms (12):** AuthModal, LoginForm, RegisterForm, EmailVerificationForm, ForgotPasswordForm, ResetPasswordForm, Header, Sidebar, ProfileCompletionForm, DashboardHome, DashboardProfile, DashboardSettings
+- **Templates (2 active):** AuthTemplate, DashboardTemplate
 
 ### Can I browse the UI components?
 
-Yes! Run Storybook to see all components in isolation:
+Yes:
 
 ```bash
 yarn workspace client storybook
@@ -144,12 +181,16 @@ yarn workspace client storybook
 
 ### What is Plop?
 
-Plop is a code generator that scaffolds new components following the Atomic Design pattern, ensuring consistency. Usage:
+Plop scaffolds components that follow the Atomic Design structure. From the repository root:
 
 ```bash
-yarn plop:atom      # New atom component
-yarn plop:molecule  # New molecule component
+yarn workspace client plop:atom      # New atom
+yarn workspace client plop:molecule  # New molecule
+yarn workspace client plop:organism  # New organism
+yarn workspace client plop:page      # New page
 ```
+
+Inside `client/`, `yarn plop` opens the interactive menu.
 
 ---
 
@@ -159,30 +200,35 @@ yarn plop:molecule  # New molecule component
 
 ```bash
 cd server
-npx prisma migrate reset
+yarn prisma migrate reset
 ```
 
 This drops all data and reapplies migrations.
 
 ### How do I view the database?
 
-Use Prisma Studio:
-
 ```bash
 cd server
 yarn db:studio
 ```
 
-This opens a web-based database browser at `http://localhost:5555`.
+Prisma Studio opens at `http://localhost:5555`.
+
+### How do I seed the database?
+
+`yarn db:seed` is defined, but `server/prisma/seed.ts` does not exist yet, so the command currently fails.
 
 ### How do I run the linter?
 
 ```bash
-# Server
+# Everything (from the repository root)
+yarn lint
+
+# Server only
 cd server
 yarn lint
 
-# Client
+# Client only
 cd client
 yarn lint
 ```
@@ -190,39 +236,75 @@ yarn lint
 ### How do I run TypeScript checks?
 
 ```bash
+# Everything
+yarn typecheck
+
+# Server only
 cd server
+yarn typecheck
+
+# Client only
+cd client
 yarn typecheck
 ```
 
+### What does `yarn validate` do?
+
+From the repository root it runs:
+
+1. ESLint across the workspaces
+2. TypeScript checks for client and server
+3. A gitleaks scan of the full git history
+
+It requires gitleaks to be installed. husky runs it on `pre-push` and runs gitleaks on `pre-commit`.
+
 ### What ports does the application use?
 
-- **Server**: `http://localhost:3000`
-- **Client**: `http://localhost:3001`
-- **Storybook**: `http://localhost:6006`
-- **Prisma Studio**: `http://localhost:5555`
+| Service | URL |
+|---------|-----|
+| Server | `http://localhost:3000` |
+| Client | `http://localhost:3001` (when the server already holds 3000) |
+| Storybook | `http://localhost:6006` |
+| Prisma Studio | `http://localhost:5555` |
+
+> **Known issue:** `client/package.json` runs plain `next dev` without `-p 3001`. With `yarn dev`, the server takes 3000 and Next falls back to 3001. If you start the client alone, pin the port: `yarn workspace client dev -p 3001`. Otherwise CORS will reject the request because the server allows only `http://localhost:3001`.
 
 ### What package manager does this project use?
 
-**yarn only**. Never use npm. The project uses yarn workspaces.
+**yarn only**. Never npm. The repository uses yarn workspaces.
 
-### Why is my client showing "NEXT_PUBLIC_API_URL" errors?
+### Why is my client showing `NEXT_PUBLIC_API_URL` errors?
 
-Make sure you have a `client/.env.local` file with:
+Create `client/.env.local`:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1
 ```
 
+The code falls back to that URL if the variable is missing, but setting it explicitly avoids surprises.
+
+### Why does the server build fail?
+
+`yarn build` runs `tsc && tsc -p tsconfig.scripts.json`. The second command fails because `tsconfig.scripts.json` does not include Node types for `scripts/`. This is a known pre-existing issue (P1-13). Compile only the source with `cd server && yarn tsc`, or use `yarn typecheck`.
+
+---
+
+## Deployment
+
 ### Can I deploy this to production?
 
-Yes:
+Yes, with caveats:
 
-1. Set `NODE_ENV=production` in your server environment
-2. Build both client and server
-3. Configure CORS to allow your production domain
-4. Use a production PostgreSQL instance
-5. Set `COOKIE_DOMAIN` for cookie sharing across subdomains if needed
-6. Configure `SEND_MSG_METHOD=ONLINE` with valid SMTP credentials
+1. Set `NODE_ENV=production` on the server.
+2. Set `JWT_SECRET`, `JWT_EXPIRES_IN`, `JWT_COOKIE_EXPIRES`, and `COOKIE_DOMAIN`.
+3. Point `DB_TARGET` at a production database and run `yarn db:migrate:prod`.
+4. Build the client with `yarn workspace client build`.
+5. Update CORS to allow your production origin — **`CORS_ORIGINS` is not wired yet**; edit `allowedOrigins` in `server/src/index.ts`.
+6. Configure Gmail SMTP (`SEND_MSG_METHOD=ONLINE`) or accept console-only codes.
+7. Replace the in-memory rate-limit store with a shared store (Redis) if you run more than one instance.
+8. Fix or work around the server build issue (P1-13) before relying on `yarn start`.
+
+See [Deployment](Deployment.md) for a full checklist.
 
 ---
 
@@ -230,15 +312,19 @@ Yes:
 
 ### I get CORS errors in the browser
 
-Ensure the client's origin (`http://localhost:3001`) is in the server's `allowedOrigins` array in `server/src/index.ts`. Also make sure `withCredentials: true` is set in the client's Axios config.
+The server currently allows only `http://localhost:3001` (hardcoded in `server/src/index.ts`). Make sure the client runs on that origin and that Axios uses `withCredentials: true` (it does by default in `client/src/lib/api.ts`).
 
 ### I get "Route not found" errors
 
-Check that you're using the correct API path. All routes are prefixed with `/api/v1`. For example: `POST /api/v1/user/login` not `/api/v1/login`.
+All routes are prefixed with `/api/v1`. For example, use `POST /api/v1/user/login`, not `/api/v1/login`.
+
+### I get frequent 429 responses
+
+You hit a rate limit. Wait for the window to reset, restart the dev server, or set `RATE_LIMIT_DISABLED=true` for local tests only.
 
 ### Prisma connection errors
 
-Ensure PostgreSQL is running and the `DATABASE_URL` in your `.env` file is correct. The format is:
+Ensure PostgreSQL is running and the connection string for your `DB_TARGET` is set:
 
 ```
 postgresql://USER:PASSWORD@HOST:PORT/DATABASE
@@ -247,15 +333,25 @@ postgresql://USER:PASSWORD@HOST:PORT/DATABASE
 ### The development server crashes on startup
 
 Check for:
-- Missing `.env` file (must exist in `server/` directory)
-- Missing `JWT_SECRET` environment variable
+
+- Missing `server/.env`
+- Missing or invalid `JWT_SECRET`
+- Invalid `JWT_EXPIRES_IN` format (use values like `15m`, `7d`, `90d`)
+- Missing database URL for the selected `DB_TARGET`
 - PostgreSQL not running
 - Port 3000 or 3001 already in use
 
+### The dashboard sends me back to `/` after refresh
+
+Auth state is kept in React memory, not persisted. Log in again; cookie-based persistence is a known limitation.
+
 ### I found a bug. How do I report it?
 
-Please open an issue on the GitHub repository with:
-- A clear description of the problem
+Open a GitHub issue with:
+
+- A clear description
 - Steps to reproduce
 - Expected vs actual behavior
 - Server logs (if applicable)
+
+For security vulnerabilities, follow [`SECURITY.md`](../SECURITY.md) instead of opening a public issue.

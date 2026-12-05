@@ -221,8 +221,13 @@ See the [`wiki/`](wiki/) folder for in-depth guides:
 | Document | Description |
 |----------|-------------|
 | [Installation Guide](wiki/Installation.md) | Step-by-step setup instructions |
-| [API Documentation](wiki/API-Documentation.md) | All endpoints with request/response examples |
+| [API Documentation](wiki/API-Documentation.md) | All endpoints with request/response examples and rate limits |
 | [User Guide](wiki/User-Guide.md) | End-to-end usage guide |
+| [Architecture](wiki/Architecture.md) | Monorepo layout, Atomic Design, auth and data flow |
+| [Database](wiki/Database.md) | Prisma models, enums, and migrations |
+| [Development](wiki/Development.md) | Scripts, quality gate, CI, and known issues |
+| [Deployment](wiki/Deployment.md) | Production build, migrations, and operational checklist |
+| [Security](wiki/Security.md) | Authentication, rate limiting, and security limitations |
 | [FAQ](wiki/FAQ.md) | Frequently asked questions |
 | [12-Month Roadmap](Plans/README.md) | Product roadmap (EN/AR/TR) |
 

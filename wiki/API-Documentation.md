@@ -2,30 +2,109 @@
 
 **Base URL:** `http://localhost:3000/api/v1`
 
-All endpoints return JSON responses. Authentication is handled via **httpOnly cookies** (set automatically) with a **Bearer token** fallback for non-browser clients.
+All endpoints return JSON. Authentication is handled with an **httpOnly `token` cookie** set by the server; the API also accepts an `Authorization: Bearer <token>` header if you supply the token yourself. The JSON body of the register/login response **does not include the token** — read it from the `Set-Cookie` header (or use the cookie directly).
 
 ---
 
 ## Table of Contents
 
+- [Conventions](#conventions)
+  - [Rate Limiting](#rate-limiting)
+  - [Error Format](#error-format)
 - [Authentication](#authentication)
-  - [Register](#1-register)
-  - [Login](#2-login)
-  - [Verify Email](#3-verify-email)
-  - [Resend Verification Code](#4-resend-verification-code)
-  - [Logout](#5-logout)
-  - [Forgot Password](#6-forgot-password)
-  - [Reset Password](#7-reset-password)
+  - [1. Register](#1-register)
+  - [2. Login](#2-login)
+  - [3. Verify Email](#3-verify-email)
+  - [4. Resend Verification Code](#4-resend-verification-code)
+  - [5. Logout](#5-logout)
+  - [6. Forgot Password](#6-forgot-password)
+  - [7. Reset Password](#7-reset-password)
 - [User](#user)
-  - [Complete Profile](#8-complete-profile)
-  - [Change Password](#9-change-password)
+  - [8. Complete Profile](#8-complete-profile)
+  - [9. Change Password](#9-change-password)
 - [Dentist](#dentist)
-  - [Get Dentist Profile](#10-get-dentist-profile)
-  - [Update Dentist Profile](#11-update-dentist-profile)
+  - [10. Get Dentist Profile](#10-get-dentist-profile)
+  - [11. Update Dentist Profile](#11-update-dentist-profile)
 - [Technician](#technician)
-  - [Get Technician Profile](#12-get-technician-profile)
-  - [Update Technician Profile](#13-update-technician-profile)
-- [Error Handling](#error-handling)
+  - [12. Get Technician Profile](#12-get-technician-profile)
+  - [13. Update Technician Profile](#13-update-technician-profile)
+- [Authentication Flow Summary](#authentication-flow-summary)
+- [Planned Endpoints (Not Implemented)](#planned-endpoints-not-implemented)
+- [HTTP Status Codes](#http-status-codes)
+- [Quick Test with curl](#quick-test-with-curl)
+
+---
+
+## Conventions
+
+- Request bodies use `Content-Type: application/json`.
+- All routes are prefixed with `/api/v1`.
+- Success responses use `{ "status": "success", "message": "...", "data": ... }`. Some endpoints omit `data`.
+- Passwords must be **at least 8 characters**. Registration, password reset, and change-password also require at least **one uppercase letter** and **one number**. Login enforces the 8-character minimum but not the complexity rules; the current-password field only checks presence.
+- Access tokens are set in the `token` cookie with `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
+- `JWT_EXPIRES_IN` controls token lifetime (default `90d`; the example `.env` uses `15m`). `JWT_COOKIE_EXPIRES` controls cookie lifetime in days.
+
+### Rate Limiting
+
+Every route under `/api/v1` is rate limited. A blocked request returns **`429 Too Many Requests`** with:
+
+```json
+{
+  "status": "fail",
+  "message": "Too many requests. Please try again later."
+}
+```
+
+| Scope | Limit | Window | Key |
+|-------|-------|--------|-----|
+| Global API | 300 requests | 15 min | IP |
+| `POST /user/login` | 5 requests | 15 min | IP |
+| `POST /user/register` | 3 requests | 1 hour | IP |
+| `POST /user/verify-email` | 10 requests | 15 min | IP |
+| `POST /user/reset-password` | 5 requests | 15 min | IP |
+| `POST /user/forgot-password` | 3 requests | 1 hour | Email |
+| `POST /user/resend-code` | 3 requests | 1 hour | Authenticated user email |
+
+- Standard draft-7 `RateLimit-*` response headers are included.
+- Setting `RATE_LIMIT_DISABLED=true` disables all limits (local tests only).
+- The store is in-memory: counters reset on restart and are not shared between instances.
+
+### Error Format
+
+Errors thrown by the application use the same envelope.
+
+**Development**
+
+```json
+{
+  "status": "fail",
+  "error": {
+    "statusCode": 400,
+    "status": "fail",
+    "isOperational": true
+  },
+  "message": "Error description",
+  "stack": "Error stack trace..."
+}
+```
+
+**Production**
+
+```json
+{
+  "status": "fail",
+  "message": "Error description"
+}
+```
+
+Validation errors are joined into a single message, for example:
+
+```json
+{
+  "status": "fail",
+  "message": "Email is required. Password must be at least 8 characters"
+}
+```
 
 ---
 
@@ -33,13 +112,11 @@ All endpoints return JSON responses. Authentication is handled via **httpOnly co
 
 All auth endpoints are under `/api/v1/user`.
 
----
-
 ### 1. Register
 
 **`POST /api/v1/user/register`**
 
-Creates a new user account and sends a 6-digit verification code via email (or logs it to console in OFFLINE mode). A JWT token is set in the `token` cookie.
+Creates a user, generates a 6-digit verification code (valid for **10 minutes**), sends it by email or logs it to the console, and sets the `token` cookie.
 
 #### Request Body
 
@@ -52,8 +129,8 @@ Creates a new user account and sends a 6-digit verification code via email (or l
 
 | Field | Type | Rules |
 |-------|------|-------|
-| `email` | string | Required, valid email format |
-| `password` | string | Required, min 8 chars, must contain uppercase letter + number |
+| `email` | string | Required, valid email |
+| `password` | string | Min 8 chars, at least one uppercase letter and one number |
 
 #### Success Response (201)
 
@@ -75,12 +152,16 @@ Creates a new user account and sends a 6-digit verification code via email (or l
 }
 ```
 
+> The examples show the main fields. The serialized user object also carries the remaining `User` columns (timestamps, code-expiry fields, reset-code fields) with `passwordHash` and `emailVerificationCode` removed. Treat the response as internal data, not a stable public contract.
+
 #### Error Responses
 
 | Status | Message |
 |--------|---------|
 | `400` | User already exists with this email |
+| `400` | Email is required / Please enter a valid email address |
 | `400` | Password must be at least 8 characters / must contain uppercase letter / must contain a number |
+| `429` | Too many requests. Please try again later. |
 
 ---
 
@@ -88,7 +169,7 @@ Creates a new user account and sends a 6-digit verification code via email (or l
 
 **`POST /api/v1/user/login`**
 
-Authenticates an existing user. Requires the email to be verified first.
+Authenticates a verified user and sets the `token` cookie.
 
 #### Request Body
 
@@ -126,6 +207,7 @@ Authenticates an existing user. Requires the email to be verified first.
 | `400` | Please provide email and password |
 | `401` | Incorrect email or password |
 | `403` | Please verify your email address before logging in |
+| `429` | Too many requests. Please try again later. |
 
 ---
 
@@ -133,7 +215,7 @@ Authenticates an existing user. Requires the email to be verified first.
 
 **`POST /api/v1/user/verify-email`**
 
-Verifies the user's email using the 6-digit code sent during registration. Requires the `softProtect` middleware (user must have a valid JWT token from registration). Issues a **new token** with `isVerified: true`.
+Verifies the email with the 6-digit code sent during registration. Uses `softProtect`: the request must carry the JWT cookie issued at registration. A **new token cookie** is issued with `isVerified: true`.
 
 #### Request Body
 
@@ -145,7 +227,7 @@ Verifies the user's email using the 6-digit code sent during registration. Requi
 
 | Field | Type | Rules |
 |-------|------|-------|
-| `verificationCode` | string | Required, 6 digits |
+| `verificationCode` | string | 6-digit code. It is not run through `express-validator`; the service compares it as a string and returns `400` on mismatch. |
 
 #### Success Response (200)
 
@@ -170,7 +252,10 @@ Verifies the user's email using the 6-digit code sent during registration. Requi
 | `400` | Invalid verification code |
 | `400` | Verification code has expired |
 | `400` | Email already verified |
+| `401` | You are not logged in! Please log in to get access. |
 | `404` | User not found |
+| `429` | Too many requests. Please try again later. |
+| `500` | Invalid/expired token on a `softProtect` route (known issue — see [Development → Known Issues](Development.md#known-issues)) |
 
 ---
 
@@ -178,7 +263,7 @@ Verifies the user's email using the 6-digit code sent during registration. Requi
 
 **`POST /api/v1/user/resend-code`**
 
-Resends a new 6-digit verification code to the user's email. Requires a valid JWT token.
+Generates and sends a new 6-digit verification code. Uses `softProtect` (JWT cookie required). Rate limited to **3 requests/hour per authenticated email**.
 
 #### Request Body
 
@@ -198,7 +283,10 @@ None.
 | Status | Message |
 |--------|---------|
 | `400` | Email already verified |
+| `401` | You are not logged in! Please log in to get access. |
 | `404` | User not found |
+| `429` | Too many requests. Please try again later. |
+| `500` | Invalid/expired token on a `softProtect` route (known issue — see [Development → Known Issues](Development.md#known-issues)) |
 
 ---
 
@@ -206,7 +294,7 @@ None.
 
 **`POST /api/v1/user/logout`**
 
-Clears the JWT `token` cookie. Requires authentication.
+Clears the `token` cookie. Requires authentication (`protect`).
 
 #### Success Response (200)
 
@@ -217,13 +305,20 @@ Clears the JWT `token` cookie. Requires authentication.
 }
 ```
 
+#### Error Responses
+
+| Status | Message |
+|--------|---------|
+| `401` | You are not logged in! Please log in to get access. |
+| `403` | Please verify your email address to activate your account. |
+
 ---
 
 ### 6. Forgot Password
 
 **`POST /api/v1/user/forgot-password`**
 
-Sends a 6-digit password reset code to the user's email. Always returns success even if the email doesn't exist (to prevent email enumeration).
+Sends a 6-digit reset code (valid for **10 minutes**). To prevent email enumeration, an unknown email still returns a success message. Rate limited to **3 requests/hour per email**.
 
 #### Request Body
 
@@ -242,11 +337,21 @@ Sends a 6-digit password reset code to the user's email. Always returns success 
 }
 ```
 
+If the account exists and is verified, the actual message is:
+
+```json
+{
+  "status": "success",
+  "message": "Password reset code sent to your email"
+}
+```
+
 #### Error Responses
 
 | Status | Message |
 |--------|---------|
 | `400` | Please verify your email first |
+| `429` | Too many requests. Please try again later. |
 
 ---
 
@@ -254,7 +359,7 @@ Sends a 6-digit password reset code to the user's email. Always returns success 
 
 **`POST /api/v1/user/reset-password`**
 
-Resets the password using the 6-digit code sent via email.
+Resets the password using the 6-digit code sent by email.
 
 #### Request Body
 
@@ -269,8 +374,8 @@ Resets the password using the 6-digit code sent via email.
 | Field | Type | Rules |
 |-------|------|-------|
 | `email` | string | Required, valid email |
-| `code` | string | Required, exactly 6 digits |
-| `newPassword` | string | Required, min 8 chars, must contain uppercase + number |
+| `code` | string | Required, exactly 6 characters |
+| `newPassword` | string | Required, min 8 chars, at least one uppercase letter and one number |
 
 #### Success Response (200)
 
@@ -288,6 +393,7 @@ Resets the password using the 6-digit code sent via email.
 | `400` | Invalid reset request |
 | `400` | Invalid reset code |
 | `400` | Reset code has expired. Please request a new one. |
+| `429` | Too many requests. Please try again later. |
 
 ---
 
@@ -297,7 +403,10 @@ Resets the password using the 6-digit code sent via email.
 
 **`POST /api/v1/user/complete-profile`**
 
-Completes the user's profile by assigning a role (DENTIST or LAB_TECHNICIAN) and creating the corresponding profile record in a single database transaction. Requires authentication and email verification.
+Assigns a role (`DENTIST` or `LAB_TECHNICIAN`) and creates the matching profile in a single transaction. Requires authentication and a verified email.
+
+- The role is **permanent** — it cannot be changed after completion.
+- `specialties` is **not accepted** by this endpoint; a technician profile starts with `specialties: []`.
 
 #### Request Body (Dentist)
 
@@ -327,13 +436,13 @@ Completes the user's profile by assigning a role (DENTIST or LAB_TECHNICIAN) and
 
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
-| `role` | string | Yes | Must be `DENTIST` or `LAB_TECHNICIAN` |
+| `role` | string | Yes | `DENTIST` or `LAB_TECHNICIAN` |
 | `fullName` | string | Yes | Min 2 characters |
-| `phone` | string | Yes | Must be valid phone format |
-| `clinicName` | string | Yes (if DENTIST) | — |
+| `phone` | string | Yes | Digits, spaces, `+`, `-`, `(`, `)` only |
+| `clinicName` | string | Yes if `DENTIST` | — |
 | `clinicAddress` | string | No | — |
 | `clinicCity` | string | No | — |
-| `labName` | string | Yes (if LAB_TECHNICIAN) | — |
+| `labName` | string | Yes if `LAB_TECHNICIAN` | — |
 | `labAddress` | string | No | — |
 | `labCity` | string | No | — |
 
@@ -360,12 +469,21 @@ Completes the user's profile by assigning a role (DENTIST or LAB_TECHNICIAN) and
 }
 ```
 
+For a technician, `profile` contains `labName`, `labAddress`, `labCity`, and `specialties: []`.
+
 #### Error Responses
 
 | Status | Message |
 |--------|---------|
 | `400` | Profile is already complete |
 | `400` | Please verify your email first |
+| `400` | Role is required / Role must be DENTIST or LAB_TECHNICIAN |
+| `400` | Full name is required / must be at least 2 characters |
+| `400` | Phone is required / Please enter a valid phone number |
+| `400` | Clinic name is required for Dentist / Lab name is required for Technician |
+| `401` | You are not logged in! Please log in to get access. |
+| `403` | Please verify your email address to activate your account. |
+| `404` | User not found |
 
 ---
 
@@ -373,7 +491,7 @@ Completes the user's profile by assigning a role (DENTIST or LAB_TECHNICIAN) and
 
 **`PUT /api/v1/user/change-password`**
 
-Changes the password for the authenticated user. Requires the current password.
+Changes the password for the authenticated user.
 
 #### Request Body
 
@@ -387,7 +505,7 @@ Changes the password for the authenticated user. Requires the current password.
 | Field | Type | Rules |
 |-------|------|-------|
 | `currentPassword` | string | Required |
-| `newPassword` | string | Required, min 8 chars, must contain uppercase + number |
+| `newPassword` | string | Required, min 8 chars, at least one uppercase letter and one number |
 
 #### Success Response (200)
 
@@ -402,22 +520,23 @@ Changes the password for the authenticated user. Requires the current password.
 
 | Status | Message |
 |--------|---------|
-| `401` | Current password is incorrect |
+| `400` | New password must be at least 8 characters / must contain uppercase letter / must contain a number |
 | `400` | New password must be different from current password |
+| `401` | Current password is incorrect |
+| `401` | You are not logged in! Please log in to get access. |
+| `404` | User not found |
 
 ---
 
 ## Dentist
 
-All dentist endpoints require authentication. They are under `/api/v1/dentist`.
-
----
+All dentist endpoints require authentication. They are under `/api/v1/dentist` and use the `protect` middleware only — there is no role guard middleware. A user without a dentist profile (for example, a technician) receives `404 Dentist profile not found`.
 
 ### 10. Get Dentist Profile
 
 **`GET /api/v1/dentist/profile`**
 
-Returns the authenticated user's dentist profile, including associated user data.
+Returns the authenticated user's dentist profile with selected user fields.
 
 #### Success Response (200)
 
@@ -447,13 +566,21 @@ Returns the authenticated user's dentist profile, including associated user data
 }
 ```
 
+#### Error Responses
+
+| Status | Message |
+|--------|---------|
+| `401` | You are not logged in! Please log in to get access. |
+| `403` | Please verify your email address to activate your account. |
+| `404` | Dentist profile not found |
+
 ---
 
 ### 11. Update Dentist Profile
 
 **`PUT /api/v1/dentist/profile`**
 
-Updates the authenticated dentist's profile. All fields are optional (only provided fields are updated).
+Updates the authenticated dentist's profile. All fields are optional.
 
 #### Request Body
 
@@ -487,19 +614,24 @@ Updates the authenticated dentist's profile. All fields are optional (only provi
 }
 ```
 
+> Implementation detail: empty strings are ignored for `fullName`, `phone`, and `clinicName`, while `clinicAddress` and `clinicCity` accept empty strings (to clear them).
+
+#### Error Responses
+
+| Status | Message |
+|--------|---------|
+| `401` | You are not logged in! Please log in to get access. |
+| `404` | Dentist profile not found |
+
 ---
 
 ## Technician
 
-All technician endpoints require authentication. They are under `/api/v1/technician`.
-
----
+All technician endpoints require authentication. They are under `/api/v1/technician` and follow the same role behavior as dentist endpoints: a user without a technician profile receives `404 Technician profile not found`.
 
 ### 12. Get Technician Profile
 
 **`GET /api/v1/technician/profile`**
-
-Returns the authenticated user's technician profile, including associated user data.
 
 #### Success Response (200)
 
@@ -530,13 +662,21 @@ Returns the authenticated user's technician profile, including associated user d
 }
 ```
 
+#### Error Responses
+
+| Status | Message |
+|--------|---------|
+| `401` | You are not logged in! Please log in to get access. |
+| `403` | Please verify your email address to activate your account. |
+| `404` | Technician profile not found |
+
 ---
 
 ### 13. Update Technician Profile
 
 **`PUT /api/v1/technician/profile`**
 
-Updates the authenticated technician's profile. All fields are optional.
+Updates the authenticated technician's profile. All fields are optional. `specialties` is not part of the update payload.
 
 #### Request Body
 
@@ -571,6 +711,13 @@ Updates the authenticated technician's profile. All fields are optional.
 }
 ```
 
+#### Error Responses
+
+| Status | Message |
+|--------|---------|
+| `401` | You are not logged in! Please log in to get access. |
+| `404` | Technician profile not found |
+
 ---
 
 ## Authentication Flow Summary
@@ -580,15 +727,15 @@ Updates the authenticated technician's profile. All fields are optional.
                         │
                         ▼
             ┌───────────────────────┐
-            │  Email Verification    │ ← 6-digit code via email/console
+            │  Email Verification   │ ← 6-digit code via email/console
             │  POST /user/verify-email
             └───────────┬───────────┘
                         │
                         ▼
             ┌───────────────────────┐
-            │  Complete Profile      │
+            │  Complete Profile     │
             │  POST /user/complete-profile
-            │  (Choose DENTIST or LAB_TECHNICIAN)
+            │  (DENTIST or LAB_TECHNICIAN)
             └───────────┬───────────┘
                         │
                         ▼
@@ -597,37 +744,31 @@ Updates the authenticated technician's profile. All fields are optional.
                   └───────────┘
 ```
 
+Password reset is independent of the verification flow:
+
+```
+POST /user/forgot-password  →  6-digit code by email
+POST /user/reset-password   →  email + code + newPassword
+```
+
 ---
 
-## Error Handling
+## Planned Endpoints (Not Implemented)
 
-All errors follow a consistent format:
+There are **no order routes** yet. The `Order` model and `OrderStatus` enum exist in the database, but the following are still to be built:
 
-### Development Mode
+| Planned area | Examples |
+|--------------|----------|
+| Dentist orders | Create, list, update, cancel orders |
+| Technician orders | List assigned orders, accept, update status |
+| Order detail | Fetch a single order with patient/work details |
+| File uploads | Attachments for orders (planned Phase 4) |
 
-```json
-{
-  "status": "fail",
-  "error": {
-    "statusCode": 400,
-    "status": "fail",
-    "isOperational": true
-  },
-  "message": "Error description",
-  "stack": "Error stack trace..."
-}
-```
+Until these exist, the dashboard sidebar links to `/dashboard/orders` and `/dashboard/orders/new` have no corresponding pages.
 
-### Production Mode
+---
 
-```json
-{
-  "status": "fail",
-  "message": "Error description"
-}
-```
-
-### HTTP Status Codes
+## HTTP Status Codes
 
 | Code | Meaning |
 |------|---------|
@@ -635,6 +776,44 @@ All errors follow a consistent format:
 | `201` | Created (registration) |
 | `400` | Bad Request (validation error, invalid input) |
 | `401` | Unauthorized (missing/invalid credentials) |
-| `403` | Forbidden (email not verified, wrong role) |
-| `404` | Not Found (user/profile not found) |
+| `403` | Forbidden (email not verified) |
+| `404` | Not Found (route, user, or profile not found) |
+| `429` | Too Many Requests (rate limit exceeded) |
 | `500` | Internal Server Error |
+
+---
+
+## Quick Test with curl
+
+Registration and login set an httpOnly cookie. Use a cookie jar to keep it:
+
+```bash
+# Register (sets cookies.txt)
+curl -i -c cookies.txt -X POST http://localhost:3000/api/v1/user/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"dentist@example.com","password":"Password1"}'
+
+# Verify email (uses the cookie from registration)
+curl -i -b cookies.txt -X POST http://localhost:3000/api/v1/user/verify-email \
+  -H "Content-Type: application/json" \
+  -d '{"verificationCode":"123456"}'
+
+# Complete profile
+curl -i -b cookies.txt -X POST http://localhost:3000/api/v1/user/complete-profile \
+  -H "Content-Type: application/json" \
+  -d '{"role":"DENTIST","fullName":"Dr. Sarah Mitchell","phone":"+15550123456","clinicName":"Mitchell Family Dentistry"}'
+
+# Get the dentist profile
+curl -i -b cookies.txt http://localhost:3000/api/v1/dentist/profile
+
+# Logout
+curl -i -b cookies.txt -X POST http://localhost:3000/api/v1/user/logout
+```
+
+In `SEND_MSG_METHOD=OFFLINE` mode, the verification code is printed to the server console (in development it is also labelled `Verification code:`).
+
+**Bearer usage:** the API does not return the token in JSON. Copy the `token` cookie value from `cookies.txt` and send it manually:
+
+```bash
+curl -H "Authorization: Bearer <token>" http://localhost:3000/api/v1/dentist/profile
+```

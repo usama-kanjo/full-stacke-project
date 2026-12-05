@@ -114,3 +114,5 @@ The full project quality gate (`lint` + `typecheck` + gitleaks) runs via `yarn v
 - [Root README](../README.md)
 - [Server README](../server/README.md)
 - [User Guide](../wiki/User-Guide.md)
+- [Architecture](../wiki/Architecture.md)
+- [Development](../wiki/Development.md)
